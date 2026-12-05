@@ -34,21 +34,26 @@ h2{margin:0 0 10px;font-size:19px;color:#8c3f2f} h3{margin:16px 0 6px;font-size:
 <div class="flakes" id="flakes" aria-hidden="true"></div>
 <div class="wrap">
 <header><h1><span>2026 瘋女人聖誕大會</span></h1><p class="sub">預算 600–800 元 ・ 12/29 一起開箱 <span id="count"></span></p></header>
-<div class="demo">試玩版：資料只在這台裝置，勿填真實資料 <button class="alt" id="reset">重置示範</button></div>
 
 <style>
 .names{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .names button{background:var(--soft);color:var(--ink);border-radius:16px;padding:14px 4px}
 @media(max-width:460px){.names{grid-template-columns:repeat(2,1fr)}}
 </style>
-<section id="login" class="card hidden"><h2>你是誰？</h2><div class="names" id="names"></div><p class="hint">正式版會加上個人密碼。試玩版點名字就能進入，方便你切換身分測試。</p></section>
+<section id="login" class="card hidden">
+<div id="pick"><h2>你是誰？</h2><div class="names" id="names"></div><p class="hint" id="lmsg">連線中……</p></div>
+<form id="auth" class="hidden"><h2 id="atitle"></h2>
+<div id="codebox"><p class="hint">第一次登入：輸入通關密語（看 LINE 群組），再設定自己的密碼。</p><label for="code">通關密語</label><input id="code" autocomplete="off"></div>
+<label for="pw" id="pwlabel">密碼</label><input id="pw" type="password">
+<div id="pw2box"><label for="pw2">再打一次密碼</label><input id="pw2" type="password" autocomplete="new-password"></div>
+<p class="hint" id="amsg"></p><div class="btns"><button type="button" class="alt" id="aback">返回</button><button id="ago">登入</button></div></form></section>
 
 <main id="app" class="hidden">
 <style>
 .who{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
 .banner{background:var(--gold);border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700}
 </style>
-<div class="who"><span id="hello"></span><span style="display:flex;gap:6px"><button class="alt" id="help">教學</button><button class="alt" id="logout">切換身分</button></span></div>
+<div class="who"><span id="hello"></span><span style="display:flex;gap:6px"><button class="alt" id="help">教學</button><button class="alt hidden" id="adminbtn">管理</button><button class="alt" id="logout">登出</button></span></div>
 <div id="banner"></div>
 
 <style>
@@ -75,8 +80,13 @@ summary{cursor:pointer;margin-top:12px;font-weight:700;color:var(--pine);padding
 <div class="card"><h2>我的願望</h2><textarea id="wish" rows="3" maxlength="200" placeholder="我想要……（剩下的讓小天使煩惱）"></textarea><p class="hint">掛上後隨時可以回來編輯。</p><button id="savewish">掛上聖誕樹</button></div>
 <div class="card"><h2>我的照片</h2><p class="hint">會放在你的禮物球上，大家都看得到。</p><div class="photorow"><div id="preview" class="avatar"></div><div><input id="photo" type="file" accept="image/*" aria-label="選擇照片"><div id="photobtns" class="hidden" style="margin-top:8px"><button class="alt" id="recrop">調整裁切</button> <button class="alt" id="nophoto">移除</button></div></div></div><h3>球的外框</h3><div class="frames" id="frames"></div></div>
 <div class="card"><h2>給我的禮物</h2><div id="mygift"></div></div>
-<div class="card"><h2>我的收件資料</h2><p class="hint">只有你和你的小天使看得到。試玩版請填假資料。</p><label for="phone">電話號碼</label><input id="phone" type="tel" inputmode="tel" maxlength="15" placeholder="例：0900-000-000"><p style="margin:10px 0 0">超商門市（可以填多間）</p><div id="stores"></div><button class="alt" id="addstore" type="button">＋再加一間</button><br><button id="saveaddr" style="margin-top:8px">儲存</button></div>
+<div class="card"><h2>我的收件資料</h2><p class="hint">只有你和你的小天使看得到。</p><label for="phone">電話號碼</label><input id="phone" type="tel" inputmode="tel" maxlength="15" placeholder="例：0900-000-000"><p style="margin:10px 0 0">超商門市（可以填多間）</p><div id="stores"></div><button class="alt" id="addstore" type="button">＋再加一間</button><br><button id="saveaddr" style="margin-top:8px">儲存</button></div>
 <div class="card"><h2>我的暱稱</h2><input id="nick" maxlength="8"><p class="hint">隨時可以改，所有頁面會一起更新。</p><button id="savenick">改暱稱</button></div>
+</section>
+<section data-tab="admin" class="hidden">
+<div class="card"><h2>總覽</h2><div class="stats" id="astats"></div><button data-nag type="button" style="margin-top:10px">催催廣播站</button></div>
+<div class="card"><h2>小天使配對</h2><p id="pairstate"></p><p class="hint">系統自動排，畫面上不會顯示誰抽到誰。</p><button id="mkpair" type="button">產生配對</button></div>
+<div class="card"><h2>成員管理</h2><p class="hint">重設後，那個人要重新輸入通關密語、設新密碼；願望和資料都會保留。</p><div id="members"></div></div>
 </section>
 </main>
 </div>
@@ -110,6 +120,17 @@ body.touring nav{z-index:7;pointer-events:none}body.touring nav button.on{box-sh
 <div id="tour" class="hidden"><div class="card" role="dialog" aria-modal="true" aria-labelledby="th"><p class="hint" id="tn"></p><h2 id="th"></h2><p id="tp"></p><div class="btns"><button class="alt" id="tskip">跳過</button><span style="display:flex;gap:8px"><button class="alt" id="tprev">上一步</button><button id="tnext">下一步</button></span></div></div></div>
 <div id="crop" class="hidden"><div class="card" role="dialog" aria-modal="true" aria-label="調整照片"><h2>調整照片</h2><canvas id="cv" width="480" height="480" tabindex="0" aria-label="拖曳或用方向鍵移動照片"></canvas><p class="hint">拖曳移動，下面的拉桿放大縮小</p><input id="zoom" type="range" min="1" max="4" step="0.01" aria-label="縮放"><div class="btns"><button class="alt" id="ccancel">取消</button><button id="cok">用這張</button></div></div></div>
 <div id="toast" class="hidden" role="status"></div>
+<style>
+#auth label{display:block;margin:8px 0 2px;font-weight:700}#auth input{width:100%;box-sizing:border-box}
+#amsg{color:#a3321f;min-height:1.4em}
+.mrow{border-bottom:1px dashed #dcc9a4;padding:8px 0}.mrow .send{margin-top:4px}.mrow input{min-width:0;flex:1}
+#members .chip{display:inline-block;margin:2px 4px 2px 0}
+.who>#hello{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 
 <style>
 html{background:#a9b3da}
@@ -202,7 +223,7 @@ h1{width:min(100%,336px);font-size:21px;padding:21px 0 11px}
 .treehint{margin:8px auto 0;padding:3px 12px}
 .treebtns{margin-top:16px;gap:14px}
 .wrap.ontree{padding-bottom:112px}
-nav{background:url(assets/board.webp) center top/100% 100%,linear-gradient(#0000 calc(100% - 16px),#7b4529 0)}
+nav{background:url(assets/board.webp) center top/110% 128% no-repeat}
 body{position:relative;min-height:100vh;min-height:100svh}
 #scene{position:absolute;top:0;bottom:0;height:auto}
 #scene .blur{background:linear-gradient(#7986b2,#8e99c2 180px,#a8aed0 260px,#c0c5df 520px,#c4c9e3 760px)}
@@ -214,19 +235,18 @@ body{position:relative;min-height:100vh;min-height:100svh}
 const NAMES=["加一","侯胖","陳噗","汪夯","屎蓓","屁萱","佳筠","寶寶"];
 const ALIAS=["薑餅人","麋鹿","雪人","胡桃鉗","小精靈","拐杖糖","槲寄生","熱可可","聖誕襪","鈴鐺","北極熊","肉桂捲"];
 const ICON={"薑餅人":"🍪","麋鹿":"🦌","雪人":"⛄","胡桃鉗":"💂","小精靈":"🧝","拐杖糖":"🍭","槲寄生":"🌿","熱可可":"☕","聖誕襪":"🧦","鈴鐺":"🔔","北極熊":"🐻","肉桂捲":"🥐"};
-const KEY="xmas-demo-v2";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&#39;"}[c]));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function pairs(){const ids=NAMES.map((_,i)=>i);let p;do{p=shuffle(ids)}while(p.some((v,i)=>v===i));return p}
-function seed(){
- const sample=["","一個冬天會一直想抱著的東西","能讓租屋處變溫暖的小物","","療癒系的，越可愛越好","上班可以偷偷開心的東西","","吃得掉的幸福"];
- const s={pair:pairs(),me:null,p:NAMES.map((n,i)=>({nick:n,wish:sample[i],drawn:[1,4,5].includes(i),sent:false,got:false,phone:"",stores:[],toured:false,nudge:false,alias:{},msgs:[]}))};
- s.p[4].alias={x:"麋鹿"};s.p[4].msgs=[{by:"x",t:"可愛是指毛毛的那種嗎？"},{by:4,t:"對！毛毛的加分"}];
- return s}
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.p)S=seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const blank=n=>({nick:n,uid:"",email:"",wish:"",photo:"",frame:null,drawn:false,toured:false,hasAddr:false});
+const fresh=()=>({me:null,p:NAMES.map(blank),gift:{},nudge:{},priv:{},to:null,paired:false,msgs:[],alias:{},ready:false});
+let S=fresh(),db=null,auth=null,slotsOk=false;
+const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fail=e=>{console.warn(e);toast("沒有存成功，檢查網路再試一次")};
+const put=(path,data)=>db.doc(path).set(data,{merge:true}).catch(fail);
+const mePut=data=>put(`profiles/${S.me}`,data);
+const gift=i=>S.gift[i]||{};
 const nick=i=>esc(S.p[i].nick);
 let tab="tree",openId=null,tt;
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("hidden");clearTimeout(tt);tt=setTimeout(()=>e.classList.add("hidden"),2200)}
@@ -242,24 +262,26 @@ function tree(){
  $("#tree").innerHTML=h}
 
 function progress(){
- const n=f=>S.p.filter(f).length;
- $("#stats").innerHTML=[["已許願",n(p=>p.wish)],["已抽籤",n(p=>p.drawn)],["已寄出",n(p=>p.sent)]].map(a=>`<div><b>${a[1]}／8</b>${a[0]}</div>`).join("");
+ const n=f=>S.p.filter(f).length,sent=NAMES.filter((_,i)=>gift(i).sent).length;
+ $("#stats").innerHTML=[["已許願",n(p=>p.wish)],["已抽籤",n(p=>p.drawn)],["已寄出",sent]].map(a=>`<div><b>${a[1]}／8</b>${a[0]}</div>`).join("");
  $("#progress").innerHTML=S.p.map((p,i)=>`<div class="row"><span>${nick(i)}</span><span><span class="chip ${p.wish?"ok":""}">${p.wish?"已許願":"還沒許願"}</span><span class="chip ${p.drawn?"ok":""}">${p.drawn?"已抽籤":"還沒抽"}</span></span></div>`).join("");
- const w=S.p.filter(p=>!p.wish).map(p=>p.nick),d=S.p.filter(p=>!p.drawn).map(p=>p.nick);
- $("#nag").value="聖誕村催催廣播\n"+(w.length?`還沒許願：${w.join("、")}\n`:"大家都許願了！\n")+(d.length?`還沒抽小天使：${d.join("、")}`:"大家都抽好了！")+"\n禮物記得在 12/29 前送達喔"}
+ const list=f=>S.p.filter(f).map(p=>p.nick),r=list(p=>!p.uid),w=list(p=>!p.wish),d=list(p=>!p.drawn),a=list(p=>!p.hasAddr);
+ $("#nag").value=["瘋女人聖誕大會催催廣播",r.length?`還沒登入：${r.join("、")}`:"",w.length?`還沒許願：${w.join("、")}`:"大家都許願了！",a.length?`還沒填收件資料：${a.join("、")}`:"收件資料都填好了！",d.length?`還沒抽小天使：${d.join("、")}`:"大家都抽好了！","禮物記得在 12/29 前送達喔",location.origin+location.pathname].filter(Boolean).join("\n")}
 
 function angel(){
  const me=S.p[S.me],el=$("#angel");
- if(!me.drawn){el.innerHTML=`<h2>抽出你要送禮的人</h2><p>配對已由系統排好，不會抽到自己。</p><button id="draw">抽籤</button>`;$("#draw").onclick=()=>{me.drawn=true;render();toast("抽到了，要保密喔")};return}
- const t=S.pair[S.me],p=S.p[t];
+ if(!S.paired){el.innerHTML=`<h2>小天使任務</h2><p>配對還沒產生，等加一按下去就能抽籤了。</p>`;return}
+ if(!me.drawn){el.innerHTML=`<h2>抽出你要送禮的人</h2><p>配對已由系統排好，不會抽到自己。</p><button id="draw">抽籤</button>`;$("#draw").onclick=()=>{mePut({drawn:true});toast("抽到了，要保密喔")};return}
+ const t=S.to;if(t===null){el.innerHTML=`<p>讀取中……</p>`;return}
+ const p=S.p[t],v=S.priv[t]||{},g=gift(t),list=stores(v),nudged=S.nudge[t];
  el.innerHTML=`<h2>你是 ${nick(t)} 的小天使</h2><p class="hint">別讓其他人看到這個畫面。</p><h3>對方的願望</h3><div class="wishtext">${p.wish?esc(p.wish):"對方還在想願望中……"}</div>
- <div class="send">${p.wish?"":`<button id="nudge" ${p.nudge?"disabled":""}>${p.nudge?"已敲敲":"敲敲他"}</button>`}<button class="alt" id="talk">匿名悄悄話</button></div>
- <h3>收件資料</h3><div class="wishtext">${p.phone||stores(p).length?`電話：${p.phone?esc(p.phone):"還沒填"}\n超商門市：${stores(p).length?stores(p).map(v=>"\n・"+esc(`${v.chain} ${v.name}`)).join(""):"還沒填"}`:"對方還沒填收件資料"}</div>
- <h3>寄送進度（12/29 前送達）</h3><div class="steps"><span class="${!me.sent?"on":""}">準備中</span><span class="${me.sent&&!p.got?"on":""}">已寄出</span><span class="${p.got?"on":""}">對方已收到</span></div>
- <button id="ship" ${p.got?"disabled":""}>${me.sent?"取消「已寄出」":"我寄出了"}</button>`;
- if($("#nudge"))$("#nudge").onclick=()=>{p.nudge=true;render()};
+ <div class="send">${p.wish?"":`<button id="nudge" ${nudged?"disabled":""}>${nudged?"已敲敲":"敲敲他"}</button>`}<button class="alt" id="talk">匿名悄悄話</button></div>
+ <h3>收件資料</h3><div class="wishtext">${v.phone||list.length?`電話：${v.phone?esc(v.phone):"還沒填"}\n超商門市：${list.length?list.map(s=>"\n・"+esc(`${s.chain} ${s.name}`)).join(""):"還沒填"}`:"對方還沒填收件資料"}</div>
+ <h3>寄送進度（12/29 前送達）</h3><div class="steps"><span class="${!g.sent?"on":""}">準備中</span><span class="${g.sent&&!g.got?"on":""}">已寄出</span><span class="${g.got?"on":""}">對方已收到</span></div>
+ <button id="ship" ${g.got?"disabled":""}>${g.sent?"取消「已寄出」":"我寄出了"}</button>`;
+ if($("#nudge"))$("#nudge").onclick=()=>put(`nudges/${t}`,{on:true});
  $("#talk").onclick=()=>show(t);
- $("#ship").onclick=()=>{me.sent=!me.sent;render()}}
+ $("#ship").onclick=()=>put(`gifts/${t}`,{sent:!g.sent})}
 
 const CHAINS=["7-11","全家","萊爾富","OK 超商"];
 const stores=p=>p.stores||(p.store?[{chain:p.chain||"",name:p.store}]:[]);
@@ -267,49 +289,123 @@ function addStore(v){const d=document.createElement("div");d.className="storerow
  d.querySelector("select").value=v.chain||"";d.querySelector("input").value=v.name||"";d.querySelector("button").onclick=()=>{d.remove();if(!$("#stores").children.length)addStore({})};$("#stores").append(d)}
 function photoUI(){const me=S.p[S.me];$("#preview").style.backgroundImage=me.photo?`url(${me.photo})`:"";$("#photobtns").classList.toggle("hidden",!me.photo);
  $("#frames").innerHTML=FRAMES.map((f,k)=>`<button type="button" data-f="${k}" aria-pressed="${frameOf(S.me)===k}"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="29" fill="#c3cdc4"/>${me.photo?`<clipPath id="fp${k}"><circle cx="46" cy="46" r="28"/></clipPath><image href="${me.photo}" x="18" y="18" width="56" height="56" clip-path="url(#fp${k})"/>`:""}${frameSVG(k,46,46)}</svg>${f}</button>`).join("")}
+let dirty={},sig={};
+function fill(key,value,apply){const s=JSON.stringify(value);if(!dirty[key]&&sig[key]!==s){sig[key]=s;apply()}}
 function mine(){
- const me=S.p[S.me],giver=S.p[S.pair.indexOf(S.me)];
- $("#wish").value=me.wish;
- photoUI();$("#stores").innerHTML="";(stores(me).length?stores(me):[{}]).forEach(addStore);$("#phone").value=me.phone;$("#nick").value=me.nick;
- $("#mygift").innerHTML=me.got?`<p>已收到！忍住，12/29 再開。</p><button class="alt" id="got">按錯了</button>`:giver.sent?`<p>你的禮物<b>已寄出</b>。</p><button id="got">我收到了</button>`:`<p>你的小天使還在準備中。</p>`;
- if($("#got"))$("#got").onclick=()=>{me.got=!me.got;render()}}
+ const me=S.p[S.me],v=S.priv[S.me]||{},g=gift(S.me);
+ fill("wish",me.wish,()=>$("#wish").value=me.wish);
+ fill("nick",me.nick,()=>$("#nick").value=me.nick);
+ fill("addr",[v.phone||"",stores(v)],()=>{$("#phone").value=v.phone||"";$("#stores").innerHTML="";(stores(v).length?stores(v):[{}]).forEach(addStore)});
+ fill("photo",[me.photo,me.frame],photoUI);
+ fill("gift",g,()=>{$("#mygift").innerHTML=g.got?`<p>已收到！忍住，12/29 再開。</p><button class="alt" id="got">按錯了</button>`:g.sent?`<p>你的禮物<b>已寄出</b>。</p><button id="got">我收到了</button>`:`<p>你的小天使還在準備中。</p>`;
+  if($("#got"))$("#got").onclick=()=>put(`gifts/${S.me}`,{got:!g.got})})}
 
-function aliasFor(w,u){const p=S.p[w];if(!p.alias[u]){const used=Object.values(p.alias);p.alias[u]=shuffle(ALIAS.filter(a=>!used.includes(a)))[0]}return p.alias[u]}
+async function loadAlias(w){if(w===S.me||S.alias[w])return;const d=await db.doc(`aliases/${S.me}_${w}`).get();if(d.exists)S.alias[w]=d.data().alias}
+async function ensureAlias(w){await loadAlias(w);if(S.alias[w])return S.alias[w];
+ for(const a of shuffle(ALIAS)){const b=db.batch();b.set(db.doc(`names/${w}_${a}`),{});b.set(db.doc(`aliases/${S.me}_${w}`),{alias:a});
+  try{await b.commit();return S.alias[w]=a}catch(e){if(e.code!=="permission-denied")throw e;await loadAlias(w);if(S.alias[w])return S.alias[w]}}
+ throw new Error("no alias")}
+function chatHTML(i){const p=S.p[i];return S.msgs.filter(m=>m.wall===String(i)).map(m=>{const o=m.owner,name=o?nick(i):esc(m.alias),face=o?(p.photo?"":esc([...p.nick][0])):ICON[m.alias]||"🎄";return `<div class="line ${o?"owner":""}"><span class="face" aria-hidden="true" ${o&&p.photo?`style="background-image:url(${esc(p.photo)})"`:""}>${face}</span><div class="say"><b>${name}${!o&&S.alias[i]===m.alias?"（你）":""}</b><div class="msg ${o?"owner":""}">${esc(m.t)}</div></div></div>`}).join("")||'<p class="hint">還沒有人留言，當第一個吧。</p>'}
+function chatRefresh(){if(openId===null)return;const p=S.p[openId];$("#mwish").textContent=p.wish||"還沒許願";$("#mchat").innerHTML=chatHTML(openId)}
 function show(i){openId=i;const p=S.p[i],own=i===S.me;
- $("#mbody").innerHTML=`${p.photo?`<div class="avatar" style="background-image:url(${p.photo});margin-bottom:8px"></div>`:""}<h2>${nick(i)} 的願望</h2><div class="wishtext">${p.wish?esc(p.wish):"還沒許願"}</div><h3>匿名悄悄話</h3><p class="hint">大家都看得到。${own?"這是你自己的願望，回覆會顯示暱稱。":"你會用聖誕代號匿名出現，放心跟送禮對象交流，也歡迎亂入擾亂視聽。"}</p>
- <div class="chat">${p.msgs.map(m=>{const o=m.by===i,name=o?nick(i):esc(p.alias[m.by]),face=o?(p.photo?"":esc([...p.nick][0])):ICON[p.alias[m.by]]||"🎄";return `<div class="line ${o?"owner":""}"><span class="face" aria-hidden="true" ${o&&p.photo?`style="background-image:url(${p.photo})"`:""}>${face}</span><div class="say"><b>${name}${m.by===S.me&&!own?"（你）":""}</b><div class="msg ${o?"owner":""}">${esc(m.t)}</div></div></div>`}).join("")||'<p class="hint">還沒有人留言，當第一個吧。</p>'}</div>
- <form class="send" id="f"><input id="t" maxlength="120" placeholder="留言……" aria-label="留言"><button>送出</button></form>`;
- $("#f").onsubmit=e=>{e.preventDefault();const v=$("#t").value.trim();if(!v)return;if(!own)aliasFor(i,S.me);p.msgs.push({by:S.me,t:v});save();show(i)};
+ $("#mbody").innerHTML=`${p.photo?`<div class="avatar" style="background-image:url(${esc(p.photo)});margin-bottom:8px"></div>`:""}<h2>${nick(i)} 的願望</h2><div class="wishtext" id="mwish"></div><h3>匿名悄悄話</h3><p class="hint">大家都看得到。${own?"這是你自己的願望，回覆會顯示暱稱。":"你會用聖誕代號匿名出現，放心跟送禮對象交流，也歡迎亂入擾亂視聽。"}</p>
+ <div class="chat" id="mchat"></div><form class="send" id="f"><input id="t" maxlength="120" placeholder="留言……" aria-label="留言"><button>送出</button></form>`;
+ chatRefresh();loadAlias(i).then(chatRefresh,()=>{});
+ $("#f").onsubmit=async e=>{e.preventDefault();const input=$("#t"),v=input.value.trim();if(!v)return;input.value="";
+  try{const alias=own?"":await ensureAlias(i);await db.collection("msgs").add({wall:String(i),owner:own,alias,t:v,at:firebase.firestore.FieldValue.serverTimestamp()})}catch(err){input.value=v;fail(err)}};
  $("#modal").classList.remove("hidden")}
 const closePops=()=>$$(".pop").forEach(p=>p.classList.add("hidden"));
 const close=()=>{openId=null;$("#modal").classList.add("hidden");closePops()};
 $$("[data-pop]").forEach(b=>b.onclick=()=>{closePops();$("#"+b.dataset.pop).classList.remove("hidden")});
 $$(".pop").forEach(p=>p.onclick=e=>{if(e.target===p||e.target.closest(".popclose"))closePops()});
 
-function render(){save();const inn=S.me!==null;
+let want=null,mode="";
+function showLogin(){$("#pick").classList.toggle("hidden",want!==null);$("#auth").classList.toggle("hidden",want===null);
+ $("#names").innerHTML=S.p.map((p,i)=>`<button type="button" data-u="${i}" ${slotsOk?"":"disabled"}>${nick(i)}</button>`).join("");
+ if(slotsOk)$("#lmsg").textContent="點自己的名字登入。";
+ if(want!==null&&!busy){const m=S.p[want].uid?"in":"new";$("#atitle").textContent=S.p[want].nick;
+  if(mode!==want+m){mode=want+m;["code","pw","pw2"].forEach(k=>$("#"+k).value="");$("#amsg").textContent=m==="in"?"忘記密碼請找加一重設。":"";}
+  $("#codebox").classList.toggle("hidden",m==="in");$("#pw2box").classList.toggle("hidden",m==="in");
+  $("#pwlabel").textContent=m==="in"?"密碼":"設定密碼（至少 6 個字）";$("#pw").autocomplete=m==="in"?"current-password":"new-password";$("#ago").textContent=m==="in"?"登入":"完成註冊"}}
+$("#names").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;want=+b.dataset.u;mode="";showLogin();scrollTo(0,0)};
+$("#aback").onclick=()=>{want=null;mode="";showLogin()};
+let registering=false,busy=false;
+$("#auth").onsubmit=async e=>{e.preventDefault();if(busy)return;const i=want,p=S.p[i],pw=$("#pw").value,say=t=>$("#amsg").textContent=t;
+ if(p.uid){if(!pw)return say("請輸入密碼");busy=true;say("登入中……");
+  try{await auth.signInWithEmailAndPassword(p.email,pw)}catch(err){say(err.code==="auth/too-many-requests"?"試太多次了，等一下再試":err.code==="auth/network-request-failed"?"網路連不上":"密碼不對")}busy=false;return}
+ const code=$("#code").value.trim();if(!code)return say("請輸入通關密語");if(pw.length<6)return say("密碼至少 6 個字");if(pw!==$("#pw2").value)return say("兩次密碼不一樣");
+ busy=true;registering=true;say("註冊中……");let user=null;
+ try{const email=`s${i}.${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}@crazy-xmas.example.com`;
+  user=(await auth.createUserWithEmailAndPassword(email,pw)).user;
+  const b=db.batch();b.set(db.doc(`claims/${user.uid}`),{slot:String(i),code});b.set(db.doc(`slots/${i}`),p.exists?{uid:user.uid,email}:{uid:user.uid,email,nick:NAMES[i]},{merge:true});await b.commit();
+  registering=false;await enter(user)}
+ catch(err){console.warn(err);if(user)await user.delete().catch(()=>auth.signOut());registering=false;say(err.code==="permission-denied"?"通關密語不對，或這個名字已經有人註冊了":err.code==="auth/operation-not-allowed"?"後台還沒開啟密碼登入":err.code==="auth/network-request-failed"?"網路連不上":"註冊失敗，再試一次")}busy=false};
+
+let subs=[],tsubs=[],raf=0,toured=false;
+const later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
+const unsub=a=>{a.splice(0).forEach(f=>f())};
+function leave(){unsub(subs);unsub(tsubs);const keep=S.p.map(p=>({...blank(p.nick),uid:p.uid,email:p.email,exists:p.exists}));S=fresh();S.p=keep;want=null;mode="";tab="tree";openId=null;dirty={};sig={};toured=false;
+ $("#modal").classList.add("hidden");$("#tour").classList.add("hidden");$("#crop").classList.add("hidden");document.body.classList.remove("touring");closePops();render()}
+async function enter(user){
+ try{const c=await db.doc(`claims/${user.uid}`).get();if(!c.exists)throw new Error("no claim");const me=+c.data().slot,sl=await db.doc(`slots/${me}`).get();if(!sl.exists||sl.data().uid!==user.uid)throw new Error("reset");
+  unsub(subs);S.me=me;Object.assign(S.p[me],sl.data(),{exists:true});listen();render()}
+ catch(e){console.warn(e);if(["no claim","reset"].includes(e.message)||e.code==="permission-denied")await auth.signOut();else $("#lmsg").textContent="連不上伺服器，請檢查網路後重新整理。"}}
+function listen(){const me=S.me,quiet=e=>console.warn(e);
+ const on=(ref,f,list=subs)=>list.push(ref.onSnapshot(s=>{f(s);later()},quiet));
+ on(db.collection("profiles"),s=>{const seen={};s.forEach(d=>seen[d.id]=d.data());S.p.forEach((p,i)=>{const d=seen[i]||{};Object.assign(p,{wish:d.wish||"",photo:/^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(d.photo||"")?d.photo:"",frame:Number.isInteger(d.frame)&&d.frame>=0&&d.frame<8?d.frame:null,drawn:!!d.drawn,toured:!!d.toured,hasAddr:!!d.hasAddr})});S.ready=true});
+ on(db.collection("gifts"),s=>{S.gift={};s.forEach(d=>S.gift[d.id]=d.data())});
+ on(db.collection("msgs").orderBy("at"),s=>{S.msgs=[];s.forEach(d=>S.msgs.push(d.data()))});
+ on(db.doc("meta/pair"),s=>{S.paired=s.exists});
+ on(db.doc(`private/${me}`),s=>{S.priv[me]=s.data()||{}});
+ on(db.doc(`nudges/${me}`),s=>{S.nudge[me]=!!(s.data()||{}).on});
+ let cur=null;const target=t=>{if(t===cur)return;cur=t;unsub(tsubs);S.to=t;if(t===null)return;on(db.doc(`private/${t}`),s=>{S.priv[t]=s.data()||{}},tsubs);on(db.doc(`nudges/${t}`),s=>{S.nudge[t]=!!(s.data()||{}).on},tsubs)};
+ on(db.doc(`assignments/${me}`),s=>target(s.exists?+s.data().to:null));subs.push(()=>unsub(tsubs))}
+
+function admin(){const n=f=>S.p.filter(f).length;
+ $("#astats").innerHTML=[["已登入",n(p=>p.uid)],["已許願",n(p=>p.wish)],["填收件",n(p=>p.hasAddr)],["已抽籤",n(p=>p.drawn)],["已寄出",NAMES.filter((_,i)=>gift(i).sent).length],["已收到",NAMES.filter((_,i)=>gift(i).got).length]].map(a=>`<div><b>${a[1]}／8</b>${a[0]}</div>`).join("");
+ $("#pairstate").textContent=S.paired?"已經產生配對。":"還沒產生配對。";$("#mkpair").textContent=S.paired?"重新配對":"產生配對";
+ if($("#members").contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+ const chip=(ok,a,b)=>`<span class="chip ${ok?"ok":""}">${ok?a:b}</span>`;
+ $("#members").innerHTML=S.p.map((p,i)=>`<div class="mrow"><div class="send"><input maxlength="8" value="${nick(i)}" aria-label="${esc(NAMES[i])}的暱稱"><button type="button" class="alt" data-rename="${i}">改名</button></div>
+ <div>${chip(p.uid,"已登入","還沒登入")}${chip(p.wish,"已許願","沒許願")}${chip(p.hasAddr,"有收件資料","沒收件資料")}${chip(p.drawn,"已抽籤","沒抽籤")}${chip(gift(i).sent,"禮物已寄出","禮物未寄出")}</div>
+ ${i!==S.me&&p.uid?`<button type="button" class="alt" data-reset="${i}">重設密碼</button>`:""}</div>`).join("")}
+const nickTaken=(v,i)=>S.p.some((p,k)=>k!==i&&p.nick===v);
+function rename(i,v){if(!v){toast("暱稱不能空白");return false}if(nickTaken(v,i)){toast("這個暱稱有人用了");return false}put(`slots/${i}`,S.p[i].exists?{nick:v}:{nick:v,uid:"",email:""});toast("暱稱改好了");return true}
+$("#members").onclick=e=>{const r=e.target.closest("[data-rename]"),x=e.target.closest("[data-reset]");
+ if(r)rename(+r.dataset.rename,r.parentElement.querySelector("input").value.trim());
+ if(x){const i=+x.dataset.reset;if(confirm(`確定重設「${S.p[i].nick}」的密碼？`))put(`slots/${i}`,{uid:"",email:""}).then(()=>toast("已重設"))}};
+$("#mkpair").onclick=async()=>{if(!confirm(S.paired?"重新配對會讓所有人重抽，寄送進度也會清空。已經有人開始買禮物就不要按。確定？":"現在產生配對？"))return;
+ const to=pairs(),b=db.batch();to.forEach((t,i)=>{b.set(db.doc(`assignments/${i}`),{to:String(t)});b.set(db.doc(`profiles/${i}`),{drawn:false},{merge:true});b.delete(db.doc(`gifts/${i}`));b.delete(db.doc(`nudges/${i}`))});
+ b.set(db.doc("meta/pair"),{at:firebase.firestore.FieldValue.serverTimestamp()});try{await b.commit();toast("配對好了")}catch(e){fail(e)}};
+$("[data-nag]").onclick=()=>{closePops();$("#pnag").classList.remove("hidden")};
+$("#adminbtn").onclick=()=>go("admin");
+
+function render(){const inn=S.me!==null&&S.ready;
  $("#login").classList.toggle("hidden",inn);$("#app").classList.toggle("hidden",!inn);$("#nav").classList.toggle("hidden",!inn);
- if(!inn){$("#names").innerHTML=S.p.map((p,i)=>`<button data-u="${i}">${nick(i)}</button>`).join("");$$("[data-u]").forEach(b=>b.onclick=()=>{S.me=+b.dataset.u;go("tree");if(!S.p[S.me].toured){back="tree";tour(0)}});return}
- const me=S.p[S.me];$("#hello").textContent=`嗨，${me.nick}`;
- $("#banner").innerHTML=me.nudge&&!me.wish?'<div class="banner">敲敲！你的小天使在等你的願望喔</div>':"";
+ if(!inn){$(".wrap").classList.remove("ontree");showLogin();return}
+ const me=S.p[S.me];$("#hello").textContent=`嗨，${me.nick}`;$("#adminbtn").classList.toggle("hidden",S.me!==0);
+ $("#banner").innerHTML=S.nudge[S.me]&&!me.wish?'<div class="banner">敲敲！你的小天使在等你的願望喔</div>':"";
  $$("[data-tab]").forEach(s=>s.classList.toggle("hidden",s.dataset.tab!==tab));
  $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===tab));
- $(".wrap").classList.toggle("ontree",tab==="tree");tree();progress();angel();mine()}
+ $(".wrap").classList.toggle("ontree",tab==="tree");tree();progress();angel();mine();if(S.me===0)admin();chatRefresh();
+ if(!toured){toured=true;if(!me.toured){back="tree";tour(0)}}}
 function go(t){tab=t;render();scrollTo(0,0)}
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 $("#tree").onclick=e=>{const g=e.target.closest(".orn");if(g)show(+g.dataset.i)};
 $("#tree").onkeydown=e=>{const g=e.target.closest(".orn");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();show(+g.dataset.i)}};
 $("#close").onclick=close;$("#modal").onclick=e=>{if(e.target.id==="modal")close()};
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-$("#logout").onclick=()=>{S.me=null;tab="tree";render()};
-$("#reset").onclick=()=>{S=seed();tab="tree";close();render();toast("已重置")};
-$("#savewish").onclick=()=>{const m=S.p[S.me];m.wish=$("#wish").value.trim();if(m.wish)m.nudge=false;render();toast(m.wish?"願望掛上去了":"願望已清空")};
-$("#addstore").onclick=()=>{if($("#stores").children.length>=4)return toast("最多填 4 間");addStore({})};
-$("#saveaddr").onclick=()=>{const m=S.p[S.me],ph=$("#phone").value.trim();if(ph&&!/^[0-9+\- ]{8,15}$/.test(ph))return toast("電話格式怪怪的");
+$("#logout").onclick=()=>auth.signOut();
+$("#wish").oninput=()=>dirty.wish=true;$("#nick").oninput=()=>dirty.nick=true;$("#phone").oninput=()=>dirty.addr=true;
+$("#stores").addEventListener("input",()=>dirty.addr=true);$("#stores").addEventListener("change",()=>dirty.addr=true);$("#stores").addEventListener("click",e=>{if(e.target.closest("button"))dirty.addr=true},true);
+$("#savewish").onclick=()=>{const v=$("#wish").value.trim();dirty.wish=false;mePut({wish:v});toast(v?"願望掛上去了":"願望已清空")};
+$("#addstore").onclick=()=>{if($("#stores").children.length>=4)return toast("最多填 4 間");dirty.addr=true;addStore({})};
+$("#saveaddr").onclick=()=>{const ph=$("#phone").value.trim();if(ph&&!/^[0-9+\- ]{8,15}$/.test(ph))return toast("電話格式怪怪的");
  const list=[...$("#stores").children].map(d=>({chain:d.querySelector("select").value,name:d.querySelector("input").value.trim()})).filter(v=>v.chain||v.name);
- if(list.some(v=>!v.chain||!v.name))return toast("每一間都要選超商並填門市名稱");m.phone=ph;m.stores=list;delete m.store;delete m.chain;render();toast("已儲存")};
-$("#savenick").onclick=()=>{const v=$("#nick").value.trim();if(!v)return toast("暱稱不能空白");if(S.p.some((p,i)=>i!==S.me&&p.nick===v))return toast("這個暱稱有人用了");S.p[S.me].nick=v;render();toast("暱稱改好了")};
+ if(list.some(v=>!v.chain||!v.name))return toast("每一間都要選超商並填門市名稱");dirty.addr=false;put(`private/${S.me}`,{phone:ph,stores:list});mePut({hasAddr:!!(ph&&list.length)});toast("已儲存")};
+$("#savenick").onclick=()=>{const v=$("#nick").value.trim();dirty.nick=false;if(!rename(S.me,v))dirty.nick=true};
 const TOUR=[
-["tree","歡迎來到聖誕村","花一分鐘認識怎麼玩。下面亮框的按鈕，就是現在介紹的頁面。"],
+["tree","歡迎來到聖誕大會","花一分鐘認識怎麼玩。下面亮框的按鈕，就是現在介紹的頁面。"],
 ["me","第一步：許願","到「我的頁面」寫下想要的禮物，按「掛上聖誕樹」。之後想改，隨時回來編輯再按一次就好。"],
 ["me","第二步：填收件資料","同一頁往下，填電話號碼、超商門市（7-11、全家等，可以填多間），按「儲存」。只有你的小天使看得到。"],
 ["angel","第三步：抽小天使","到「小天使任務」按「抽籤」，就能看到你要送誰、對方的願望和收件資料。預算 600–800 元。"],
@@ -319,7 +415,7 @@ const TOUR=[
 ["tree","匿名悄悄話","在「大聖誕樹」點任何一顆球就能留言。可以放心跟你要送禮的對象匿名交流，也可以去別人那裡亂入擾亂視聽！在別人的願望下留言一律匿名，只有在自己的願望下會顯示暱稱。忘記怎麼玩，按右上方的「教學」。"]];
 let step=0,back="tree";
 function tour(n){step=n;const[t,h,p]=TOUR[n];tab=t;render();scrollTo(0,0);$("#tn").textContent=`新手教學 ${n+1}／${TOUR.length}`;$("#th").textContent=h;$("#tp").textContent=p;$("#tprev").disabled=!n;$("#tnext").textContent=n===TOUR.length-1?"開始玩":"下一步";$("#tour").classList.remove("hidden");document.body.classList.add("touring");$("#tnext").focus()}
-function endTour(){$("#tour").classList.add("hidden");document.body.classList.remove("touring");S.p[S.me].toured=true;go(back)}
+function endTour(){$("#tour").classList.add("hidden");document.body.classList.remove("touring");if(!S.p[S.me].toured){S.p[S.me].toured=true;mePut({toured:true})}go(back)}
 $("#tnext").onclick=()=>step<TOUR.length-1?tour(step+1):endTour();
 $("#tprev").onclick=()=>tour(step-1);$("#tskip").onclick=endTour;
 $("#help").onclick=()=>{back=tab;tour(0)};
@@ -342,14 +438,23 @@ cv.onkeydown=e=>{const d={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],Ar
 $("#zoom").oninput=e=>zoomTo(+e.target.value);
 $("#ccancel").onclick=()=>$("#crop").classList.add("hidden");
 $("#cok").onclick=()=>{const c=document.createElement("canvas");c.width=c.height=240;const k=480/Math.min(C.im.width,C.im.height)*C.z,g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,240,240);g.drawImage(C.im,C.x/2,C.y/2,C.im.width*k/2,C.im.height*k/2);
- const m=S.p[S.me];m.photo=c.toDataURL("image/jpeg",.85);m.src=C.src;m.crop={z:C.z,x:C.x,y:C.y};$("#crop").classList.add("hidden");save();photoUI();tree();toast("照片掛上球了")};
-$("#recrop").onclick=()=>{const m=S.p[S.me];openCrop(m.src||m.photo,m.crop)};
-$("#nophoto").onclick=()=>{const m=S.p[S.me];delete m.photo;delete m.src;delete m.crop;save();photoUI();tree()};
-$("#frames").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;S.p[S.me].frame=+b.dataset.f;save();photoUI();tree()};
+ const photo=c.toDataURL("image/jpeg",.85);local.set("xmas-photo-"+S.me,{photo,src:C.src,crop:{z:C.z,x:C.x,y:C.y}});$("#crop").classList.add("hidden");mePut({photo});toast("照片掛上球了")};
+$("#recrop").onclick=()=>{const l=local.get("xmas-photo-"+S.me),photo=S.p[S.me].photo;l&&l.photo===photo?openCrop(l.src,l.crop):openCrop(photo)};
+$("#nophoto").onclick=()=>{local.set("xmas-photo-"+S.me,null);mePut({photo:""})};
+$("#frames").onclick=e=>{const b=e.target.closest("[data-f]");if(b)mePut({frame:+b.dataset.f})};
 $("#copy").onclick=()=>{const t=$("#nag");const no=()=>{t.select();toast("請長按或按 Ctrl+C 複製")};try{navigator.clipboard.writeText(t.value).then(()=>toast("已複製"),no)}catch(e){no()}};
 for(let i=0;i<60;i++){const f=document.createElement("i"),z=3+Math.random()*6,t=9+Math.random()*12;f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${.55+z/22};animation-duration:${t}s;animation-delay:${-Math.random()*t}s;--dx:${Math.random()*70-35}px`;$("#flakes").append(f)}
 const days=Math.ceil((new Date("2026-12-29T00:00:00+08:00")-Date.now())/864e5);if(days>0)$("#count").textContent=`・ 倒數 ${days} 天`;
-render();
+function boot(){render();
+ try{if(typeof firebase==="undefined"||typeof firebaseConfig==="undefined")throw new Error("sdk");firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore()}
+ catch(e){console.warn(e);$("#lmsg").textContent="連不上伺服器，請重新整理看看。";return}
+ setTimeout(()=>{if(!slotsOk&&$("#lmsg").textContent.startsWith("連線中"))$("#lmsg").textContent="連線有點久，檢查一下網路再重新整理。"},10000);
+ let first=true;
+ db.collection("slots").onSnapshot({includeMetadataChanges:true},s=>{if(!slotsOk&&s.metadata.fromCache)return;const seen={};s.forEach(d=>seen[d.id]=d.data());S.p.forEach((p,i)=>{const d=seen[i];Object.assign(p,{exists:!!d,nick:(d&&d.nick)||NAMES[i],uid:(d&&d.uid)||"",email:(d&&d.email)||""})});slotsOk=true;
+  if(S.me!==null&&auth.currentUser&&S.p[S.me].uid!==auth.currentUser.uid&&!s.metadata.fromCache)auth.signOut();later();
+  if(first){first=false;auth.onAuthStateChanged(u=>{if(registering)return;if(!u){if(S.me!==null)leave()}else if(S.me===null)enter(u)})}},
+  e=>{console.warn(e);$("#lmsg").textContent=e.code==="permission-denied"?"資料庫還沒設定好（安全規則還沒貼）。":"連不上伺服器，請重新整理看看。"})}
+boot();
 </script>
 </body>
 </html>
