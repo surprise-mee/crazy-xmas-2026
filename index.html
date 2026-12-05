@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 瘋女人聖誕大會</title>
+<style>
+:root{--snow:#cfe3df;--paper:#fff8ea;--ink:#4a3222;--pine:#4f7444;--berry:#b9503c;--gold:#e9ac45;--soft:#f6e7c8;--mute:#7a6450;--wood:#8a5a38}
+*{box-sizing:border-box}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;padding:9px 18px;background:var(--berry);color:#fff;font-weight:700}
+button.alt{background:var(--soft);color:var(--ink)} button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,textarea{width:100%;border:2px solid #dcc9a4;border-radius:14px;padding:10px 12px;background:#fffdf7}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:16px 14px 96px;z-index:1}
+header{text-align:center}
+h1{display:inline-block;margin:6px 0 4px;font-size:25px;letter-spacing:2px;color:#fff8ea;background:var(--wood);padding:6px 24px;border-radius:18px 24px 16px 22px;box-shadow:0 5px 0 #5e3b2455;border-top:7px solid #fff}
+.sub{display:table;margin:4px auto;color:#3f554b;font-size:14px;font-weight:700;background:#fff8eae6;border-radius:99px;padding:3px 12px}
+.demo{margin:12px 0;background:#fff8eacc;border:2px dashed #b99b72;border-radius:16px;padding:8px 12px;font-size:13px}
+.card{background:var(--paper);border:2px solid #e6cfa4;border-radius:24px 20px 26px 18px;padding:18px;margin:14px 0;box-shadow:0 6px 0 #6f8f8533}
+h2{margin:0 0 10px;font-size:19px;color:#8c3f2f} h3{margin:16px 0 6px;font-size:15px}
+.hint{color:var(--mute);font-size:13px;margin:4px 0}
+.flakes{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.flakes i{position:absolute;top:-14px;border-radius:50%;background:#fff;box-shadow:0 0 3px #7fa6a0;animation:fall linear infinite}
+@keyframes fall{50%{transform:translate(var(--dx),52vh)}100%{transform:translate(0,106vh)}}
+@media (prefers-reduced-motion:reduce){.flakes{display:none}}
+</style>
+<div id="scene" aria-hidden="true"><div class="blur"></div><div class="sky"></div></div>
+<div class="flakes" id="flakes" aria-hidden="true"></div>
+<div class="wrap">
+<header><h1><span>2026 瘋女人聖誕大會</span></h1><p class="sub">預算 600–800 元 ・ 12/29 一起開箱 <span id="count"></span></p></header>
+<div class="demo">試玩版：資料只在這台裝置，勿填真實資料 <button class="alt" id="reset">重置示範</button></div>
+
+<style>
+.names{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.names button{background:var(--soft);color:var(--ink);border-radius:16px;padding:14px 4px}
+@media(max-width:460px){.names{grid-template-columns:repeat(2,1fr)}}
+</style>
+<section id="login" class="card hidden"><h2>你是誰？</h2><div class="names" id="names"></div><p class="hint">正式版會加上個人密碼。試玩版點名字就能進入，方便你切換身分測試。</p></section>
+
+<main id="app" class="hidden">
+<style>
+.who{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.banner{background:var(--gold);border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:700}
+</style>
+<div class="who"><span id="hello"></span><span style="display:flex;gap:6px"><button class="alt" id="help">教學</button><button class="alt" id="logout">切換身分</button></span></div>
+<div id="banner"></div>
+
+<style>
+.treebox{position:relative;max-width:460px;margin:6px auto 0}
+.treebox svg{width:100%;display:block}
+.orn{cursor:pointer}.orn text.init{font-size:25px;fill:#7a5a3a;stroke:none}.orn:hover{filter:brightness(1.1)}
+.orn text{font:700 13px "PingFang TC","Noto Sans TC",sans-serif;fill:#fff;paint-order:stroke;stroke:#4a3222;stroke-width:4px}
+.lit .glow{animation:tw 2s ease-in-out infinite}@keyframes tw{50%{opacity:.55}}
+summary{cursor:pointer;margin-top:12px;font-weight:700;color:var(--pine);padding:6px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--soft);border-radius:14px;padding:8px}.stats b{display:block;font-size:22px;color:var(--pine)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed #dcc9a4;align-items:center}
+.chip{font-size:12px;border-radius:99px;padding:2px 9px;background:#eadbbb;margin-left:4px;white-space:nowrap}.chip.ok{background:var(--pine);color:#fff}
+</style>
+<section data-tab="tree">
+<div class="treebox"><svg id="tree" viewBox="0 0 400 600" preserveAspectRatio="xMidYMax meet" role="img" aria-label="大聖誕樹，點禮物球看願望"></svg></div>
+<p class="sub treehint">點球看願望、匿名留言・亮起來＝已許願</p>
+<div class="treebtns"><button class="alt" data-pop="pprog">大家的進度</button><button data-pop="pnag">催催廣播站</button></div>
+</section>
+
+<section data-tab="angel" class="hidden"><div class="card" id="angel"></div></section>
+
+<section data-tab="me" class="hidden">
+<div class="card"><h2>我的願望</h2><textarea id="wish" rows="3" maxlength="200" placeholder="我想要……（剩下的讓小天使煩惱）"></textarea><p class="hint">掛上後隨時可以回來編輯。</p><button id="savewish">掛上聖誕樹</button></div>
+<div class="card"><h2>我的照片</h2><p class="hint">會放在你的禮物球上，大家都看得到。</p><div class="photorow"><div id="preview" class="avatar"></div><div><input id="photo" type="file" accept="image/*" aria-label="選擇照片"><div id="photobtns" class="hidden" style="margin-top:8px"><button class="alt" id="recrop">調整裁切</button> <button class="alt" id="nophoto">移除</button></div></div></div><h3>球的外框</h3><div class="frames" id="frames"></div></div>
+<div class="card"><h2>給我的禮物</h2><div id="mygift"></div></div>
+<div class="card"><h2>我的收件資料</h2><p class="hint">只有你和你的小天使看得到。試玩版請填假資料。</p><label for="phone">電話號碼</label><input id="phone" type="tel" inputmode="tel" maxlength="15" placeholder="例：0900-000-000"><p style="margin:10px 0 0">超商門市（可以填多間）</p><div id="stores"></div><button class="alt" id="addstore" type="button">＋再加一間</button><br><button id="saveaddr" style="margin-top:8px">儲存</button></div>
+<div class="card"><h2>我的暱稱</h2><input id="nick" maxlength="8"><p class="hint">隨時可以改，所有頁面會一起更新。</p><button id="savenick">改暱稱</button></div>
+</section>
+</main>
+</div>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px;background:var(--wood);border-top:6px solid #fff;z-index:3}
+nav button{background:transparent;color:var(--paper);flex:1;max-width:180px;padding:10px 4px}nav button.on{background:var(--berry)}
+#modal{position:fixed;inset:0;background:#000a;z-index:5;display:flex;align-items:flex-end;justify-content:center}
+#modal .card{width:100%;max-width:560px;max-height:85vh;overflow:auto;margin:0;border-radius:22px 22px 0 0}
+.wishtext{background:#fffdf7;border-radius:14px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.photorow{display:flex;gap:12px;align-items:center}.photorow>div:last-child{min-width:0;flex:1}.avatar{width:84px;height:84px;flex:none;border-radius:50%;background:var(--soft) center/cover;border:3px solid var(--gold)}select{font:inherit;color:inherit;width:100%;border:2px solid #dcc9a4;border-radius:14px;padding:10px 12px;background:#fffdf7}
+.frames{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.frames button{background:var(--soft);color:var(--ink);padding:4px;border-radius:14px;font-size:12px;font-weight:400}.frames button[aria-pressed=true]{outline:3px solid var(--berry)}.frames svg{width:100%;max-width:64px;display:block;margin:auto}
+.storerow{display:grid;grid-template-columns:105px minmax(0,1fr) auto;gap:6px;margin:6px 0}.storerow select{padding:10px 4px}.storerow button{padding:6px 12px}
+#crop{position:fixed;inset:0;background:#000c;z-index:8;display:flex;align-items:center;justify-content:center;padding:12px}#crop .card{width:100%;max-width:360px;margin:0;max-height:100%;overflow:auto;text-align:center}#zoom{accent-color:#b9503c}#cv{width:min(100%,280px,50vh);aspect-ratio:1;touch-action:none;cursor:grab;border-radius:14px}#zoom{padding:0;margin:10px 0}
+.msg{margin:8px 0;padding:8px 12px;background:var(--soft);border-radius:14px;overflow-wrap:anywhere}.msg.owner{background:#dbe8cf}
+.send{display:flex;gap:8px;margin-top:8px}.send button{white-space:nowrap}
+.steps{display:flex;gap:6px;margin:8px 0}.steps span{flex:1;text-align:center;background:var(--soft);border-radius:10px;padding:6px;font-size:13px}.steps span.on{background:var(--pine);color:#fff}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#fff;border-radius:99px;padding:8px 18px;z-index:9;box-shadow:0 4px 14px #0005;white-space:nowrap}
+</style>
+<nav id="nav" class="hidden"><button data-go="tree" class="on">大聖誕樹</button><button data-go="angel">小天使任務</button><button data-go="me">我的頁面</button></nav>
+<div id="pprog" class="pop hidden"><div class="popin" role="dialog" aria-modal="true"><div class="card"><h2>大家的進度</h2><div class="stats" id="stats"></div><details><summary>看每個人的許願和抽籤狀態</summary><div id="progress"></div></details>
+</div><button class="alt popclose">關閉</button></div></div>
+<div id="pnag" class="pop hidden"><div class="popin" role="dialog" aria-modal="true"><div class="card"><h2>催催廣播站</h2><textarea id="nag" rows="5" readonly aria-label="催播訊息"></textarea><button id="copy" style="margin-top:8px">複製貼到 LINE</button></div><button class="alt popclose">關閉</button></div></div>
+<div id="modal" class="hidden"><div class="card" role="dialog" aria-modal="true"><div id="mbody"></div><button class="alt" id="close" style="margin-top:14px">關閉</button></div></div>
+<style>
+#tour{position:fixed;inset:0;background:#0009;z-index:6;display:flex;align-items:flex-end;justify-content:center;padding:0 12px 84px}
+#tour .card{width:100%;max-width:520px;margin:0;max-height:70vh;overflow:auto}
+.btns{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+body.touring nav{z-index:7;pointer-events:none}body.touring nav button.on{box-shadow:0 0 0 4px var(--gold)}
+</style>
+<div id="tour" class="hidden"><div class="card" role="dialog" aria-modal="true" aria-labelledby="th"><p class="hint" id="tn"></p><h2 id="th"></h2><p id="tp"></p><div class="btns"><button class="alt" id="tskip">跳過</button><span style="display:flex;gap:8px"><button class="alt" id="tprev">上一步</button><button id="tnext">下一步</button></span></div></div></div>
+<div id="crop" class="hidden"><div class="card" role="dialog" aria-modal="true" aria-label="調整照片"><h2>調整照片</h2><canvas id="cv" width="480" height="480" tabindex="0" aria-label="拖曳或用方向鍵移動照片"></canvas><p class="hint">拖曳移動，下面的拉桿放大縮小</p><input id="zoom" type="range" min="1" max="4" step="0.01" aria-label="縮放"><div class="btns"><button class="alt" id="ccancel">取消</button><button id="cok">用這張</button></div></div></div>
+<div id="toast" class="hidden" role="status"></div>
+
+<style>
+html{background:#a9b3da}
+body{background:transparent;font-size:17px;color:#38241a}
+.flakes{z-index:0}.wrap{z-index:1}
+.who{color:#fff6e3;font-size:19px}
+.demo{background:#fff6e3;border-color:#c9a572;font-size:14px}
+.card,#modal .card,#tour .card,#crop .card{position:relative;background:#fff9ec;border:4px solid #a87348;border-radius:24px;box-shadow:0 0 0 2px #6d4529,0 8px 0 2px #0004;padding:30px 18px 18px}
+.card::before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:18px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='18'%3E%3Cpath d='M0 0H80V6Q72 6 70 11T60 11Q57 5 48 6T38 15T28 9Q22 4 16 8T6 12Q4 6 0 6Z' fill='%23dcecef'/%3E%3C/svg%3E") repeat-x}
+h2{font-size:21px;color:#8f3526;letter-spacing:1px}h3{font-size:17px}
+.hint{font-size:15px;color:#664b36}
+input,textarea,select{background:#fff;border-color:#c9a572;color:#2f1e13}
+input::placeholder,textarea::placeholder{color:#8a735d}
+button.alt{background:#f3dfb6;box-shadow:0 3px 0 #c29a63}
+button:not(.alt){box-shadow:0 3px 0 #0004}
+nav button{box-shadow:none!important;font-size:17px}
+summary{font-size:16px}.chip{font-size:13px}
+#modal,#tour,#crop{background:#08162699}
+#modal .card{border-radius:26px 26px 0 0;border-bottom:0}
+#modal h2,#tour h2,#crop h2{display:table;margin:2px auto 14px;background:#8a5a38;color:#fff8ea;padding:5px 20px;border-radius:14px 18px 12px 16px;box-shadow:0 4px 0 #5e3b2466;text-align:center}
+#tour p{font-size:17px;line-height:1.75}
+.wishtext{background:#fff;border:2px dashed #d3b17d;font-size:18px}
+.chat{background:#dfeceb;border-radius:18px;padding:4px 10px;margin:8px 0}
+.line{display:flex;gap:8px;margin:12px 0;align-items:flex-start}.line.owner{flex-direction:row-reverse}
+.face{width:40px;height:40px;flex:none;border-radius:50%;background:#fff6e3 center/cover;border:3px solid #e9ac45;display:flex;align-items:center;justify-content:center;font-size:19px}
+.say{min-width:0;max-width:80%}.say b{display:block;font-size:14px;color:#4f4035}.line.owner .say{text-align:right}
+.msg,.msg.owner{display:inline-block;text-align:left;margin:2px 0 0;background:#fff;border:2px solid #d9bd8d;border-radius:4px 18px 18px 18px;font-size:17px}
+.msg.owner{background:#e5f0d3;border-color:#a9c283;border-radius:18px 4px 18px 18px}
+</style>
+<style>
+#scene{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}
+#scene div{position:absolute;inset:0;background:url(assets/sky.webp) 70% top/cover}
+#scene .blur{background:linear-gradient(#7986b2,#8e99c2 14%,#a8aed0 21%,#c0c5df 40%,#c4c9e3)}
+@media (min-aspect-ratio:2/3){#scene .sky{left:50%;right:auto;width:66.7vh;width:66.7lvh;transform:translateX(-50%);background-size:cover;-webkit-mask:linear-gradient(90deg,#0000,#000 9% 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9% 91%,#0000)}}
+.flakes i{box-shadow:0 0 3px 1px #56669f99}
+.wrap{padding:8px 14px 112px}.wrap::after{display:none}
+h1{background:none;border:solid transparent;border-width:0 34px;border-image:url(assets/sign.webp) 0 120 fill/0 34px stretch;box-shadow:none;border-radius:0;color:#6b2a1c;font-size:23px;padding:20px 10px 8px;margin:0;line-height:1.5;text-shadow:0 1px 0 #fff8}
+.sub{margin:2px auto;color:#33405e;background:#fff9ece6}
+.demo{margin:6px auto;padding:3px 10px;font-size:12px;line-height:1.5;text-align:center;border-width:1px;border-radius:12px}
+#reset{font-size:12px;padding:0;border-width:0 12px;border-image-width:0 12px}
+.who{color:#2f2a4a;text-shadow:0 0 6px #fff,0 0 3px #fff;font-size:18px}
+.banner{margin:6px 0;padding:6px 12px}
+.treebox{max-width:460px;margin:0 auto}
+#tree{height:calc(100vh - 322px);height:calc(100svh - 322px);min-height:420px;max-height:700px;filter:drop-shadow(0 6px 10px #2b335c55)}
+.treehint{display:table;font-size:13px;text-align:center}
+.treebtns{display:flex;justify-content:center;gap:10px;margin-top:6px}.treebtns button{flex:1;max-width:190px}
+.card,#modal .card,#tour .card,#crop .card{background:none;border:solid transparent;border-width:32px;border-image:url(assets/frame.webp) 80 fill/32px stretch;border-radius:0;box-shadow:none;padding:2px 0}
+.card::before{display:none}
+.card{filter:drop-shadow(0 5px 6px #2b335c44)}
+#modal .card,#tour .card,#crop .card{border-radius:0;border-bottom:solid transparent 32px;filter:none}
+#modal{padding:0 4px 4px}
+button{border:solid transparent;border-width:0 20px;border-image:url(assets/btnr.webp) 0 118 fill/0 20px stretch;background:none;border-radius:0;box-shadow:none!important;padding:10px 2px;min-height:44px}
+button.alt{background:none;border-image-source:url(assets/btnc.webp);color:#4a2c17}
+button:focus-visible{border-radius:20px}
+.names button,.frames button{border:0;border-image:none;background:#f6e3bb;border-radius:16px;box-shadow:0 3px 0 #c29a63!important}
+.names button{min-height:54px}.frames button{padding:4px}
+#reset{min-height:24px}.storerow button{border-width:0 14px;border-image-width:0 14px;padding:6px 0}
+#modal h2,#tour h2,#crop h2{background:none;border:solid transparent;border-width:0 28px;border-image:url(assets/sign.webp) 0 120 fill/0 28px stretch;box-shadow:none;border-radius:0;color:#6b2a1c;padding:15px 8px 7px;min-width:200px;margin:0 auto 12px}
+nav{background:url(assets/board.webp) center top/100% 100%;border:0;padding:24px 10px 10px;gap:4px}
+nav button{border-image:none;color:#fff8ea;text-shadow:0 2px 2px #0008;white-space:nowrap}
+nav button.on{background:none;border-image:url(assets/btnr.webp) 0 118 fill/0 20px stretch}
+body.touring nav button.on{box-shadow:none!important;filter:drop-shadow(0 0 4px #ffe27a) drop-shadow(0 0 4px #ffe27a)}
+#tour{padding-bottom:88px}
+#toast{bottom:96px}
+.pop{position:fixed;inset:0;z-index:5;background:#16204a8c;display:flex;align-items:center;justify-content:center;padding:12px}
+.popin{width:100%;max-width:520px;max-height:100%;overflow:auto;text-align:center}.popin .card{text-align:left;margin:0 0 6px}.popin>.popclose{min-width:140px}
+.demo{display:flex;justify-content:center;align-items:center;gap:6px;margin:4px 0;font-size:11.5px;padding:1px 6px}
+#reset{flex:none;font-size:11.5px;line-height:1.4}
+.who button{min-height:36px;padding:5px 0;font-size:15px}
+.sub{font-size:13px}
+h1{padding:17px 10px 5px;font-size:22px}
+button{border-width:0 22px;border-image-width:0 22px}
+.orn text{font-size:15px}.orn text.init{font-size:25px}
+.treehint{position:relative;margin:-14px auto 0;font-size:12px;padding:1px 10px;white-space:nowrap}
+.treebtns{margin-top:5px}
+#tree{height:calc(100vh - 312px);height:calc(100svh - 312px);min-height:380px}
+.wrap.ontree{padding-bottom:88px}
+.pop{background:#16204abf}
+h1{width:min(100%,330px);font-size:21px;line-height:1.35;letter-spacing:1px;padding:19px 0 7px}h1 span{display:block;white-space:nowrap}
+.wrap,.popin{max-width:430px}
+nav{max-width:430px;margin:0 auto}
+#modal .card,#tour .card{max-width:430px}
+#tree{height:calc(100vh - 338px);height:calc(100svh - 338px);min-height:320px}
+@media (max-width:340px){nav{padding-left:4px;padding-right:4px;gap:0}nav button{font-size:14px;border-width:0 12px;border-image-width:0 12px}.sub{font-size:11px;white-space:nowrap}h1{font-size:19px}}
+h1{width:min(100%,336px);font-size:21px;padding:21px 0 11px}
+.wrap{padding-top:14px}
+.sub{margin:10px auto 0}.demo{margin:12px 0}.who{margin:14px 0 6px}
+.treebox{max-width:none;margin:12px -8px 0}
+#tree{height:min(145vw,610px);min-height:0;max-height:none}
+.treehint{margin:8px auto 0;padding:3px 12px}
+.treebtns{margin-top:16px;gap:14px}
+.wrap.ontree{padding-bottom:112px}
+nav{background:url(assets/board.webp) center top/100% 100%,linear-gradient(#0000 calc(100% - 16px),#7b4529 0)}
+body{position:relative;min-height:100vh;min-height:100svh}
+#scene{position:absolute;top:0;bottom:0;height:auto}
+#scene .blur{background:linear-gradient(#7986b2,#8e99c2 180px,#a8aed0 260px,#c0c5df 520px,#c4c9e3 760px)}
+#scene .sky{inset:40px 0 auto;width:auto;height:188vw;transform:none;background:url(assets/sky.webp) center top/125% auto no-repeat;-webkit-mask:linear-gradient(#0000,#000 7% 86%,#0000);mask:linear-gradient(#0000,#000 7% 86%,#0000)}
+@media (min-width:520px){#scene .sky{left:50%;right:auto;width:430px;margin-left:-215px;height:808px;-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000);mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000)}}
+@media (max-width:340px){h1{font-size:18px}.sub{font-size:11px}}
+</style>
+<script>
+const NAMES=["加一","侯胖","陳噗","汪夯","屎蓓","屁萱","佳筠","寶寶"];
+const ALIAS=["薑餅人","麋鹿","雪人","胡桃鉗","小精靈","拐杖糖","槲寄生","熱可可","聖誕襪","鈴鐺","北極熊","肉桂捲"];
+const ICON={"薑餅人":"🍪","麋鹿":"🦌","雪人":"⛄","胡桃鉗":"💂","小精靈":"🧝","拐杖糖":"🍭","槲寄生":"🌿","熱可可":"☕","聖誕襪":"🧦","鈴鐺":"🔔","北極熊":"🐻","肉桂捲":"🥐"};
+const KEY="xmas-demo-v2";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&#39;"}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function pairs(){const ids=NAMES.map((_,i)=>i);let p;do{p=shuffle(ids)}while(p.some((v,i)=>v===i));return p}
+function seed(){
+ const sample=["","一個冬天會一直想抱著的東西","能讓租屋處變溫暖的小物","","療癒系的，越可愛越好","上班可以偷偷開心的東西","","吃得掉的幸福"];
+ const s={pair:pairs(),me:null,p:NAMES.map((n,i)=>({nick:n,wish:sample[i],drawn:[1,4,5].includes(i),sent:false,got:false,phone:"",stores:[],toured:false,nudge:false,alias:{},msgs:[]}))};
+ s.p[4].alias={x:"麋鹿"};s.p[4].msgs=[{by:"x",t:"可愛是指毛毛的那種嗎？"},{by:4,t:"對！毛毛的加分"}];
+ return s}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.p)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const nick=i=>esc(S.p[i].nick);
+let tab="tree",openId=null,tt;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("hidden");clearTimeout(tt);tt=setTimeout(()=>e.classList.add("hidden"),2200)}
+
+const FRAMES=["雪花","薑餅","花圈","拐杖糖","鈴鐺","星星","毛線","緞帶"];
+const frameSVG=(f,x,y)=>`<image href="assets/f${f}.webp" x="${x-46}" y="${y-46}" width="92" height="92"/>`;
+const frameOf=i=>S.p[i].frame??i;
+function tree(){
+ const pos=[[200,156],[140,256],[260,256],[88,352],[200,350],[312,352],[136,444],[264,444]];
+ let h=`<defs><radialGradient id="halo"><stop offset=".72" stop-color="#fff06a"/><stop offset="1" stop-color="#ffe985" stop-opacity="0"/></radialGradient></defs><image href="assets/tree2.webp" x="0" y="0" width="400" height="600"/>`;
+ S.p.forEach((p,i)=>{const[x,y]=pos[i],lit=!!p.wish;
+  h+=`<g class="orn ${lit?"lit":""}" data-i="${i}" tabindex="0" role="button" aria-label="${nick(i)}的願望">${lit?`<circle class="glow" cx="${x}" cy="${y}" r="45" fill="url(#halo)"/>`:""}<circle class="ball" cx="${x}" cy="${y}" r="29" fill="${lit?"#fff3d6":"#aab7b0"}"/>${p.photo?`<clipPath id="c${i}"><circle cx="${x}" cy="${y}" r="28"/></clipPath><image href="${p.photo}" x="${x-28}" y="${y-28}" width="56" height="56" clip-path="url(#c${i})"/>`:`<text class="init" x="${x}" y="${y+9}" text-anchor="middle">${esc([...p.nick][0])}</text>`}${frameSVG(frameOf(i),x,y)}<text x="${x}" y="${y+53}" text-anchor="middle">${nick(i)}${i===S.me?"（我）":""}</text></g>`});
+ $("#tree").innerHTML=h}
+
+function progress(){
+ const n=f=>S.p.filter(f).length;
+ $("#stats").innerHTML=[["已許願",n(p=>p.wish)],["已抽籤",n(p=>p.drawn)],["已寄出",n(p=>p.sent)]].map(a=>`<div><b>${a[1]}／8</b>${a[0]}</div>`).join("");
+ $("#progress").innerHTML=S.p.map((p,i)=>`<div class="row"><span>${nick(i)}</span><span><span class="chip ${p.wish?"ok":""}">${p.wish?"已許願":"還沒許願"}</span><span class="chip ${p.drawn?"ok":""}">${p.drawn?"已抽籤":"還沒抽"}</span></span></div>`).join("");
+ const w=S.p.filter(p=>!p.wish).map(p=>p.nick),d=S.p.filter(p=>!p.drawn).map(p=>p.nick);
+ $("#nag").value="聖誕村催催廣播\n"+(w.length?`還沒許願：${w.join("、")}\n`:"大家都許願了！\n")+(d.length?`還沒抽小天使：${d.join("、")}`:"大家都抽好了！")+"\n禮物記得在 12/29 前送達喔"}
+
+function angel(){
+ const me=S.p[S.me],el=$("#angel");
+ if(!me.drawn){el.innerHTML=`<h2>抽出你要送禮的人</h2><p>配對已由系統排好，不會抽到自己。</p><button id="draw">抽籤</button>`;$("#draw").onclick=()=>{me.drawn=true;render();toast("抽到了，要保密喔")};return}
+ const t=S.pair[S.me],p=S.p[t];
+ el.innerHTML=`<h2>你是 ${nick(t)} 的小天使</h2><p class="hint">別讓其他人看到這個畫面。</p><h3>對方的願望</h3><div class="wishtext">${p.wish?esc(p.wish):"對方還在想願望中……"}</div>
+ <div class="send">${p.wish?"":`<button id="nudge" ${p.nudge?"disabled":""}>${p.nudge?"已敲敲":"敲敲他"}</button>`}<button class="alt" id="talk">匿名悄悄話</button></div>
+ <h3>收件資料</h3><div class="wishtext">${p.phone||stores(p).length?`電話：${p.phone?esc(p.phone):"還沒填"}\n超商門市：${stores(p).length?stores(p).map(v=>"\n・"+esc(`${v.chain} ${v.name}`)).join(""):"還沒填"}`:"對方還沒填收件資料"}</div>
+ <h3>寄送進度（12/29 前送達）</h3><div class="steps"><span class="${!me.sent?"on":""}">準備中</span><span class="${me.sent&&!p.got?"on":""}">已寄出</span><span class="${p.got?"on":""}">對方已收到</span></div>
+ <button id="ship" ${p.got?"disabled":""}>${me.sent?"取消「已寄出」":"我寄出了"}</button>`;
+ if($("#nudge"))$("#nudge").onclick=()=>{p.nudge=true;render()};
+ $("#talk").onclick=()=>show(t);
+ $("#ship").onclick=()=>{me.sent=!me.sent;render()}}
+
+const CHAINS=["7-11","全家","萊爾富","OK 超商"];
+const stores=p=>p.stores||(p.store?[{chain:p.chain||"",name:p.store}]:[]);
+function addStore(v){const d=document.createElement("div");d.className="storerow";d.innerHTML=`<select aria-label="超商"><option value="">超商</option>${CHAINS.map(c=>`<option>${c}</option>`).join("")}</select><input maxlength="50" placeholder="門市名稱" aria-label="門市名稱"><button type="button" class="alt" aria-label="刪除這間">✕</button>`;
+ d.querySelector("select").value=v.chain||"";d.querySelector("input").value=v.name||"";d.querySelector("button").onclick=()=>{d.remove();if(!$("#stores").children.length)addStore({})};$("#stores").append(d)}
+function photoUI(){const me=S.p[S.me];$("#preview").style.backgroundImage=me.photo?`url(${me.photo})`:"";$("#photobtns").classList.toggle("hidden",!me.photo);
+ $("#frames").innerHTML=FRAMES.map((f,k)=>`<button type="button" data-f="${k}" aria-pressed="${frameOf(S.me)===k}"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="29" fill="#c3cdc4"/>${me.photo?`<clipPath id="fp${k}"><circle cx="46" cy="46" r="28"/></clipPath><image href="${me.photo}" x="18" y="18" width="56" height="56" clip-path="url(#fp${k})"/>`:""}${frameSVG(k,46,46)}</svg>${f}</button>`).join("")}
+function mine(){
+ const me=S.p[S.me],giver=S.p[S.pair.indexOf(S.me)];
+ $("#wish").value=me.wish;
+ photoUI();$("#stores").innerHTML="";(stores(me).length?stores(me):[{}]).forEach(addStore);$("#phone").value=me.phone;$("#nick").value=me.nick;
+ $("#mygift").innerHTML=me.got?`<p>已收到！忍住，12/29 再開。</p><button class="alt" id="got">按錯了</button>`:giver.sent?`<p>你的禮物<b>已寄出</b>。</p><button id="got">我收到了</button>`:`<p>你的小天使還在準備中。</p>`;
+ if($("#got"))$("#got").onclick=()=>{me.got=!me.got;render()}}
+
+function aliasFor(w,u){const p=S.p[w];if(!p.alias[u]){const used=Object.values(p.alias);p.alias[u]=shuffle(ALIAS.filter(a=>!used.includes(a)))[0]}return p.alias[u]}
+function show(i){openId=i;const p=S.p[i],own=i===S.me;
+ $("#mbody").innerHTML=`${p.photo?`<div class="avatar" style="background-image:url(${p.photo});margin-bottom:8px"></div>`:""}<h2>${nick(i)} 的願望</h2><div class="wishtext">${p.wish?esc(p.wish):"還沒許願"}</div><h3>匿名悄悄話</h3><p class="hint">大家都看得到。${own?"這是你自己的願望，回覆會顯示暱稱。":"你會用聖誕代號匿名出現，放心跟送禮對象交流，也歡迎亂入擾亂視聽。"}</p>
+ <div class="chat">${p.msgs.map(m=>{const o=m.by===i,name=o?nick(i):esc(p.alias[m.by]),face=o?(p.photo?"":esc([...p.nick][0])):ICON[p.alias[m.by]]||"🎄";return `<div class="line ${o?"owner":""}"><span class="face" aria-hidden="true" ${o&&p.photo?`style="background-image:url(${p.photo})"`:""}>${face}</span><div class="say"><b>${name}${m.by===S.me&&!own?"（你）":""}</b><div class="msg ${o?"owner":""}">${esc(m.t)}</div></div></div>`}).join("")||'<p class="hint">還沒有人留言，當第一個吧。</p>'}</div>
+ <form class="send" id="f"><input id="t" maxlength="120" placeholder="留言……" aria-label="留言"><button>送出</button></form>`;
+ $("#f").onsubmit=e=>{e.preventDefault();const v=$("#t").value.trim();if(!v)return;if(!own)aliasFor(i,S.me);p.msgs.push({by:S.me,t:v});save();show(i)};
+ $("#modal").classList.remove("hidden")}
+const closePops=()=>$$(".pop").forEach(p=>p.classList.add("hidden"));
+const close=()=>{openId=null;$("#modal").classList.add("hidden");closePops()};
+$$("[data-pop]").forEach(b=>b.onclick=()=>{closePops();$("#"+b.dataset.pop).classList.remove("hidden")});
+$$(".pop").forEach(p=>p.onclick=e=>{if(e.target===p||e.target.closest(".popclose"))closePops()});
+
+function render(){save();const inn=S.me!==null;
+ $("#login").classList.toggle("hidden",inn);$("#app").classList.toggle("hidden",!inn);$("#nav").classList.toggle("hidden",!inn);
+ if(!inn){$("#names").innerHTML=S.p.map((p,i)=>`<button data-u="${i}">${nick(i)}</button>`).join("");$$("[data-u]").forEach(b=>b.onclick=()=>{S.me=+b.dataset.u;go("tree");if(!S.p[S.me].toured){back="tree";tour(0)}});return}
+ const me=S.p[S.me];$("#hello").textContent=`嗨，${me.nick}`;
+ $("#banner").innerHTML=me.nudge&&!me.wish?'<div class="banner">敲敲！你的小天使在等你的願望喔</div>':"";
+ $$("[data-tab]").forEach(s=>s.classList.toggle("hidden",s.dataset.tab!==tab));
+ $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===tab));
+ $(".wrap").classList.toggle("ontree",tab==="tree");tree();progress();angel();mine()}
+function go(t){tab=t;render();scrollTo(0,0)}
+$$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("#tree").onclick=e=>{const g=e.target.closest(".orn");if(g)show(+g.dataset.i)};
+$("#tree").onkeydown=e=>{const g=e.target.closest(".orn");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();show(+g.dataset.i)}};
+$("#close").onclick=close;$("#modal").onclick=e=>{if(e.target.id==="modal")close()};
+addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("#logout").onclick=()=>{S.me=null;tab="tree";render()};
+$("#reset").onclick=()=>{S=seed();tab="tree";close();render();toast("已重置")};
+$("#savewish").onclick=()=>{const m=S.p[S.me];m.wish=$("#wish").value.trim();if(m.wish)m.nudge=false;render();toast(m.wish?"願望掛上去了":"願望已清空")};
+$("#addstore").onclick=()=>{if($("#stores").children.length>=4)return toast("最多填 4 間");addStore({})};
+$("#saveaddr").onclick=()=>{const m=S.p[S.me],ph=$("#phone").value.trim();if(ph&&!/^[0-9+\- ]{8,15}$/.test(ph))return toast("電話格式怪怪的");
+ const list=[...$("#stores").children].map(d=>({chain:d.querySelector("select").value,name:d.querySelector("input").value.trim()})).filter(v=>v.chain||v.name);
+ if(list.some(v=>!v.chain||!v.name))return toast("每一間都要選超商並填門市名稱");m.phone=ph;m.stores=list;delete m.store;delete m.chain;render();toast("已儲存")};
+$("#savenick").onclick=()=>{const v=$("#nick").value.trim();if(!v)return toast("暱稱不能空白");if(S.p.some((p,i)=>i!==S.me&&p.nick===v))return toast("這個暱稱有人用了");S.p[S.me].nick=v;render();toast("暱稱改好了")};
+const TOUR=[
+["tree","歡迎來到聖誕村","花一分鐘認識怎麼玩。下面亮框的按鈕，就是現在介紹的頁面。"],
+["me","第一步：許願","到「我的頁面」寫下想要的禮物，按「掛上聖誕樹」。之後想改，隨時回來編輯再按一次就好。"],
+["me","第二步：填收件資料","同一頁往下，填電話號碼、超商門市（7-11、全家等，可以填多間），按「儲存」。只有你的小天使看得到。"],
+["angel","第三步：抽小天使","到「小天使任務」按「抽籤」，就能看到你要送誰、對方的願望和收件資料。預算 600–800 元。"],
+["angel","第四步：更新寄送進度","禮物寄出後，回到「小天使任務」按「我寄出了」。記得讓禮物在 12/29 前送達。"],
+["me","第五步：收到禮物","到「我的頁面」的「給我的禮物」按「我收到了」。忍住，12/29 一起開！"],
+["me","放上你的照片","在「我的頁面」的「我的照片」選一張照片，拖曳和縮放調整裁切，再挑一個喜歡的球外框。同一頁也能改暱稱。"],
+["tree","匿名悄悄話","在「大聖誕樹」點任何一顆球就能留言。可以放心跟你要送禮的對象匿名交流，也可以去別人那裡亂入擾亂視聽！在別人的願望下留言一律匿名，只有在自己的願望下會顯示暱稱。忘記怎麼玩，按右上方的「教學」。"]];
+let step=0,back="tree";
+function tour(n){step=n;const[t,h,p]=TOUR[n];tab=t;render();scrollTo(0,0);$("#tn").textContent=`新手教學 ${n+1}／${TOUR.length}`;$("#th").textContent=h;$("#tp").textContent=p;$("#tprev").disabled=!n;$("#tnext").textContent=n===TOUR.length-1?"開始玩":"下一步";$("#tour").classList.remove("hidden");document.body.classList.add("touring");$("#tnext").focus()}
+function endTour(){$("#tour").classList.add("hidden");document.body.classList.remove("touring");S.p[S.me].toured=true;go(back)}
+$("#tnext").onclick=()=>step<TOUR.length-1?tour(step+1):endTour();
+$("#tprev").onclick=()=>tour(step-1);$("#tskip").onclick=endTour;
+$("#help").onclick=()=>{back=tab;tour(0)};
+let C=null;
+function draw(){const{im,z}=C,k=480/Math.min(im.width,im.height)*z,w=im.width*k,h=im.height*k;C.x=Math.min(0,Math.max(480-w,C.x));C.y=Math.min(0,Math.max(480-h,C.y));
+ const g=$("#cv").getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,480,480);g.drawImage(im,C.x,C.y,w,h);g.beginPath();g.rect(0,0,480,480);g.moveTo(476,240);g.arc(240,240,236,0,Math.PI*2);g.fillStyle="#0008";g.fill("evenodd");g.beginPath();g.arc(240,240,236,0,Math.PI*2);g.strokeStyle="#fff8ea";g.lineWidth=5;g.stroke()}
+function zoomTo(z){const q=z/C.z;C.x=240-(240-C.x)*q;C.y=240-(240-C.y)*q;C.z=z;draw()}
+function openCrop(src,old){const im=new Image();im.onerror=()=>toast("這張讀不到，換 JPG 或 PNG 試試");
+ im.onload=()=>{const m=Math.min(1,900/Math.max(im.width,im.height));
+  const use=i2=>{const k=480/Math.min(i2.width,i2.height);C={im:i2,src:i2.src,z:1,x:(480-i2.width*k)/2,y:(480-i2.height*k)/2,...old};$("#zoom").value=C.z;$("#crop").classList.remove("hidden");draw()};
+  if(m===1&&src.length<400000)return use(im);
+  const c=document.createElement("canvas");c.width=im.width*m;c.height=im.height*m;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const small=new Image();small.onload=()=>use(small);small.src=c.toDataURL("image/jpeg",.85)};
+ im.src=src}
+$("#photo").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const rd=new FileReader();rd.onerror=()=>toast("讀取失敗");rd.onload=()=>openCrop(rd.result);rd.readAsDataURL(f)};
+let drag=null;const cv=$("#cv");
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;const k=480/cv.getBoundingClientRect().width;C.x+=(e.clientX-drag[0])*k;C.y+=(e.clientY-drag[1])*k;drag=[e.clientX,e.clientY];draw()};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onkeydown=e=>{const d={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];if(d){e.preventDefault();C.x+=d[0];C.y+=d[1];draw()}};
+$("#zoom").oninput=e=>zoomTo(+e.target.value);
+$("#ccancel").onclick=()=>$("#crop").classList.add("hidden");
+$("#cok").onclick=()=>{const c=document.createElement("canvas");c.width=c.height=240;const k=480/Math.min(C.im.width,C.im.height)*C.z,g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,240,240);g.drawImage(C.im,C.x/2,C.y/2,C.im.width*k/2,C.im.height*k/2);
+ const m=S.p[S.me];m.photo=c.toDataURL("image/jpeg",.85);m.src=C.src;m.crop={z:C.z,x:C.x,y:C.y};$("#crop").classList.add("hidden");save();photoUI();tree();toast("照片掛上球了")};
+$("#recrop").onclick=()=>{const m=S.p[S.me];openCrop(m.src||m.photo,m.crop)};
+$("#nophoto").onclick=()=>{const m=S.p[S.me];delete m.photo;delete m.src;delete m.crop;save();photoUI();tree()};
+$("#frames").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;S.p[S.me].frame=+b.dataset.f;save();photoUI();tree()};
+$("#copy").onclick=()=>{const t=$("#nag");const no=()=>{t.select();toast("請長按或按 Ctrl+C 複製")};try{navigator.clipboard.writeText(t.value).then(()=>toast("已複製"),no)}catch(e){no()}};
+for(let i=0;i<60;i++){const f=document.createElement("i"),z=3+Math.random()*6,t=9+Math.random()*12;f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${.55+z/22};animation-duration:${t}s;animation-delay:${-Math.random()*t}s;--dx:${Math.random()*70-35}px`;$("#flakes").append(f)}
+const days=Math.ceil((new Date("2026-12-29T00:00:00+08:00")-Date.now())/864e5);if(days>0)$("#count").textContent=`・ 倒數 ${days} 天`;
+render();
+</script>
+</body>
+</html>
