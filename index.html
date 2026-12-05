@@ -33,7 +33,7 @@ h2{margin:0 0 10px;font-size:19px;color:#8c3f2f} h3{margin:16px 0 6px;font-size:
 <div id="scene" aria-hidden="true"><div class="blur"></div><div class="sky"></div></div>
 <div class="flakes" id="flakes" aria-hidden="true"></div>
 <div class="wrap">
-<header><h1><span>2026 瘋女人聖誕大會</span></h1><p class="sub">預算 600–800 元 ・ 12/29 一起開箱 <span id="count"></span></p></header>
+<header><h1><span>2026 瘋女人聖誕大會</span></h1><p class="sub">預算 600–800 元 ・ 12/29 一起開箱 <span id="count"></span></p><button type="button" class="alt" id="music" aria-label="背景音樂"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6" cy="18" r="3.2" fill="currentColor"/><circle cx="17" cy="16" r="3.2" fill="currentColor"/><path class="slash" d="M3 3l18 18" stroke="#b9503c" stroke-width="2.8" stroke-linecap="round"/></svg></button></header>
 
 <style>
 .names{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -127,6 +127,7 @@ body.touring nav{z-index:7;pointer-events:none}body.touring nav button.on{box-sh
 #members .chip{display:inline-block;margin:2px 4px 2px 0}
 .who>#hello{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
+<style>#music{display:flex;align-items:center;justify-content:center;width:46px;flex:none;margin:8px 0 0 auto;padding:0;border-width:0 14px;border-image-width:0 14px;min-height:36px}.who #music{margin:0}#music svg{flex:none}#music .slash{display:none}#music.off .slash{display:inline}.who{margin-top:14px}.who>span:last-child{flex:none}.who button.alt{border-width:0 13px;border-image-width:0 13px;padding-left:3px;padding-right:3px}.who #music{width:40px;padding:0}</style>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
@@ -382,6 +383,7 @@ $("#adminbtn").onclick=()=>go("admin");
 
 function render(){const inn=S.me!==null&&S.ready;
  $("#login").classList.toggle("hidden",inn);$("#app").classList.toggle("hidden",!inn);$("#nav").classList.toggle("hidden",!inn);
+ const mb=$("#music");if(!inn){if(mb.parentNode.tagName!=="HEADER")$("header").append(mb)}else if(mb.nextElementSibling!==$("#help"))$("#help").before(mb);
  if(!inn){$(".wrap").classList.remove("ontree");showLogin();return}
  const me=S.p[S.me];$("#hello").textContent=`嗨，${me.nick}`;$("#adminbtn").classList.toggle("hidden",S.me!==0);
  $("#banner").innerHTML=S.nudge[S.me]&&!me.wish?'<div class="banner">敲敲！你的小天使在等你的願望喔</div>':"";
@@ -455,6 +457,19 @@ function boot(){render();
   if(first){first=false;auth.onAuthStateChanged(u=>{if(registering)return;if(!u){if(S.me!==null)leave()}else if(S.me===null)enter(u)})}},
   e=>{console.warn(e);$("#lmsg").textContent=e.code==="permission-denied"?"資料庫還沒設定好（安全規則還沒貼）。":"連不上伺服器，請重新整理看看。"})}
 boot();
+</script>
+<script>
+(()=>{
+const btn=document.getElementById("music"),a=new Audio("assets/bgm.mp3"),KEY="xmas-music";let on=true,resume=false,started=false;a.loop=true;a.preload="none";
+try{on=localStorage.getItem(KEY)!=="off"}catch(e){}
+function label(){btn.classList.toggle("off",!on);btn.setAttribute("aria-pressed",on);btn.setAttribute("aria-label",on?"關閉背景音樂":"開啟背景音樂")}
+const play=()=>{const r=a.play();if(r)r.then(label,label)};
+a.onplay=()=>{started=true;label()};
+btn.onclick=()=>{on=!on||(a.paused&&!started);on?play():a.pause();try{localStorage.setItem(KEY,on?"on":"off")}catch(e){}label()};
+// 瀏覽器規定要先點一下畫面才能出聲
+document.addEventListener("click",e=>{if(on&&a.paused&&!document.hidden&&!e.target.closest("#music"))play()},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){resume=!a.paused;a.pause()}else if(resume&&on)play()});
+window.__bgm=a;label()})();
 </script>
 </body>
 </html>
