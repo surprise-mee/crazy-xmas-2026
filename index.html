@@ -30,6 +30,7 @@ h2{margin:0 0 10px;font-size:19px;color:#8c3f2f} h3{margin:16px 0 6px;font-size:
 @keyframes fall{50%{transform:translate(var(--dx),52vh)}100%{transform:translate(0,106vh)}}
 @media (prefers-reduced-motion:reduce){.flakes{display:none}}
 </style>
+<div id="enter" class="hidden" role="dialog" aria-modal="true" aria-label="進場"><p>🎄 歡迎光臨 🎄</p><button type="button" id="enterbtn" autofocus>點我進場</button><button type="button" id="quietbtn">悄悄入場<small>（無音樂）</small></button></div>
 <div id="scene" aria-hidden="true"><div class="blur"></div><div class="sky"></div></div>
 <div class="flakes" id="flakes" aria-hidden="true"></div>
 <div class="wrap">
@@ -127,7 +128,8 @@ body.touring nav{z-index:7;pointer-events:none}body.touring nav button.on{box-sh
 #members .chip{display:inline-block;margin:2px 4px 2px 0}
 .who>#hello{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
-<style>#music{display:flex;align-items:center;justify-content:center;width:46px;flex:none;margin:8px 0 0 auto;padding:0;border-width:0 14px;border-image-width:0 14px;min-height:36px}.who #music{margin:0}#music svg{flex:none}#music .slash{display:none}#music.off .slash{display:inline}.who{margin-top:14px}.who>span:last-child{flex:none}.who button.alt{border-width:0 13px;border-image-width:0 13px;padding-left:3px;padding-right:3px}.who #music{width:40px;padding:0}</style>
+<style>#music[hidden]{display:none!important}#music{display:flex;align-items:center;justify-content:center;width:46px;flex:none;margin:8px 0 0 auto;padding:0;border-width:0 14px;border-image-width:0 14px;min-height:36px}.who #music{margin:0}#music svg{flex:none}#music .slash{display:none}#music.off .slash{display:inline}.who{margin-top:14px}.who>span:last-child{flex:none}.who button.alt{border-width:0 13px;border-image-width:0 13px;padding-left:3px;padding-right:3px}.who #music{width:40px;padding:0}</style>
+<style>#enter{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1b2552d9;color:#fff8ea;text-align:center}#enter.hidden{display:none}#enter p{font-size:26px;font-weight:700;margin:0}#enter button{font-size:21px;min-width:200px;min-height:58px}#enter #quietbtn{font-size:15px;min-width:0;min-height:40px;padding:7px 20px;border:2px solid #cfe0ff;border-image:none;border-radius:99px;background:#5b70ad;color:#fff;box-shadow:none}#quietbtn small{font-size:13px;opacity:.9}</style>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
@@ -383,6 +385,7 @@ $("#adminbtn").onclick=()=>go("admin");
 
 function render(){const inn=S.me!==null&&S.ready;
  $("#login").classList.toggle("hidden",inn);$("#app").classList.toggle("hidden",!inn);$("#nav").classList.toggle("hidden",!inn);
+ window.__enter&&window.__enter(inn);
  const mb=$("#music");if(!inn){if(mb.parentNode.tagName!=="HEADER")$("header").append(mb)}else if(mb.nextElementSibling!==$("#help"))$("#help").before(mb);
  if(!inn){$(".wrap").classList.remove("ontree");showLogin();return}
  const me=S.p[S.me];$("#hello").textContent=`嗨，${me.nick}`;$("#adminbtn").classList.toggle("hidden",S.me!==0);
@@ -467,9 +470,15 @@ const play=()=>{const r=a.play();if(r)r.then(label,label)};
 a.onplay=()=>{started=true;label()};
 btn.onclick=()=>{on=!on||(a.paused&&!started);on?play():a.pause();try{localStorage.setItem(KEY,on?"on":"off")}catch(e){}label()};
 // 瀏覽器規定要先點一下畫面才能出聲
-document.addEventListener("click",e=>{if(on&&a.paused&&!document.hidden&&!e.target.closest("#music"))play()},true);
-document.addEventListener("visibilitychange",()=>{if(document.hidden){resume=!a.paused;a.pause()}else if(resume&&on)play()});
-window.__bgm=a;label()})();
+document.addEventListener("click",e=>{if(inside&&on&&a.paused&&!document.hidden&&!e.target.closest("#music"))play()},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){resume=!a.paused;a.pause()}else if(resume&&on&&inside)play()});
+const gate=document.getElementById("enter");
+let inside=false;
+const choose=v=>e=>{e.stopPropagation();gate.classList.add("hidden");on=v;try{localStorage.setItem(KEY,v?"on":"off")}catch(x){}v?play():a.pause();label()};
+document.getElementById("enterbtn").onclick=choose(true);document.getElementById("quietbtn").onclick=choose(false);
+// 登入後才出現進場畫面、才播音樂
+window.__enter=now=>{if(now===inside)return;inside=now;btn.hidden=!now;if(!now){a.pause();gate.classList.add("hidden")}else{gate.classList.remove("hidden");document.getElementById("enterbtn").focus()}};
+btn.hidden=true;window.__bgm=a;label()})();
 </script>
 </body>
 </html>
