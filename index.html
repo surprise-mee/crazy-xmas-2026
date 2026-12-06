@@ -86,7 +86,7 @@ summary{cursor:pointer;margin-top:12px;font-weight:700;color:var(--pine);padding
 </section>
 <section data-tab="admin" class="hidden">
 <div class="card"><h2>總覽</h2><div class="stats" id="astats"></div><button data-nag type="button" style="margin-top:10px">催催廣播站</button></div>
-<div class="card"><h2>小天使配對</h2><p id="pairstate"></p><p class="hint">系統自動排，畫面上不會顯示誰抽到誰。</p><button id="mkpair" type="button">產生配對</button></div>
+<div class="card"><h2>小天使配對</h2><p id="pairstate"></p><p class="hint">系統自動排，畫面上不會顯示誰抽到誰。</p><button id="mkpair" type="button">產生配對</button> <button id="chkpair" type="button" class="alt">檢查配對</button><p class="hint" id="chkres"></p></div>
 <div class="card"><h2>成員管理</h2><p class="hint">重設後，那個人要重新輸入通關密語、設新密碼；願望和資料都會保留。</p><div id="members"></div></div>
 </section>
 </main>
@@ -380,6 +380,11 @@ $("#members").onclick=e=>{const r=e.target.closest("[data-rename]"),x=e.target.c
 $("#mkpair").onclick=async()=>{if(!confirm(S.paired?"重新配對會讓所有人重抽，寄送進度也會清空。已經有人開始買禮物就不要按。確定？":"現在產生配對？"))return;
  const to=pairs(),b=db.batch();to.forEach((t,i)=>{b.set(db.doc(`assignments/${i}`),{to:String(t)});b.set(db.doc(`profiles/${i}`),{drawn:false},{merge:true});b.delete(db.doc(`gifts/${i}`));b.delete(db.doc(`nudges/${i}`))});
  b.set(db.doc("meta/pair"),{at:firebase.firestore.FieldValue.serverTimestamp()});try{await b.commit();toast("配對好了")}catch(e){fail(e)}};
+$("#chkpair").onclick=async()=>{const r=$("#chkres");r.textContent="檢查中……";
+ try{const to=[];for(let i=0;i<8;i++){const d=await db.doc(`assignments/${i}`).get();to.push(d.exists?+d.data().to:-1)}
+  const full=to.every(t=>t>=0&&t<8),self=to.filter((t,i)=>t===i).length,uniq=new Set(to).size;
+  r.textContent=!full?"❌ 有人沒有配對，請重新產生":self?`❌ 有 ${self} 個人抽到自己，請重新產生`:uniq<8?"❌ 有人被重複抽到，請重新產生":"✅ 8 個人都有配對、沒人抽到自己、沒人被重複抽到"}
+ catch(e){console.warn(e);r.textContent=e.code==="permission-denied"?"沒有權限：請先貼上最新的安全規則":"檢查失敗，再試一次"}};
 $("[data-nag]").onclick=()=>{closePops();$("#pnag").classList.remove("hidden")};
 $("#adminbtn").onclick=()=>go("admin");
 
