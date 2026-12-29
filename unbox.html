@@ -133,17 +133,20 @@ ol.ord li{background:#fff8ea;border:1px solid #e6cfa4}
 /* 年度回顧：互動頁佔滿整個畫面，視訊一排貼在最下面 */
 #rbar{display:none}#rmenu{display:contents}#rmenu>*{min-width:0}#rback{display:none}
 #rframe{inset:0;width:100%;height:100%;border:0;z-index:3;background:#51414f}#stage.scr #rframe,#stage.scrme #rframe{visibility:hidden}
-body.game{--strip:clamp(70px,min(16vh,11vw),176px);overflow:hidden;background:#fff3dc}
-body.game .top,body.game #hello,body.game #flakes,body.game #scene,body.game #rescard,body.game #group,body.game #ordercard,body.game #leaveb,body.game #hostcard h2{display:none}
-body.game #stage{position:fixed;inset:0 0 var(--strip) 0;border:0;border-image:none;filter:none;z-index:5;background:#51414f}body.game #stage::before{display:none}body.game #stagev,body.game #stageinfo,body.game #stage.scrme::after{border-radius:0}
-body.game .side{position:fixed;inset:auto 0 0 0;top:auto;height:var(--strip);z-index:6;display:grid;grid-template:auto auto/minmax(0,1fr) auto;align-content:center;gap:5px 8px;padding:4px 6px;background:#fff3dc;border-top:3px solid #8a5a38}
-body.game #vctrl{grid-area:1/2}body.game #rbar{grid-area:2/2}body.game .tiles{grid-area:1/1/3/2;min-width:0;height:calc(var(--strip) - 11px);display:flex;gap:4px;justify-content:center}body.game .tile{flex:1 1 0;min-width:0;max-width:calc(var(--strip)*1.7);height:100%;aspect-ratio:auto;border-width:2px;border-radius:10px;box-shadow:none}body.game .tile .av{width:auto;height:50%;font-size:18px}body.game .tile .nm{font-size:12px;left:3px;bottom:2px;padding:0 6px}
-body.game .side button{border:0;border-image:none;background:#f3dcb0;color:#4a2c17;border-radius:10px;min-height:0;height:clamp(25px,calc((var(--strip) - 36px)/2),38px);padding:0 9px;font-size:13px;line-height:1;white-space:nowrap}body.game .side #rnext,body.game .side #joinbtn{background:var(--berry);color:#fff}
-body.game #vctrl{margin:0;flex-wrap:nowrap;gap:5px;align-self:end}body.game #vctrl button{flex:1;padding:0 6px;font-size:12px}body.game #rbar{display:block}#rbar>div{display:flex;gap:5px}#rbar #rnext{flex:1}#rhint{display:block;font-size:12px;line-height:16px;font-weight:700;max-width:205px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7a6450}#rhint:empty{display:none}@media(max-height:560px){#rhint{display:none}}
-body.game .tile video{opacity:0}.tile canvas{position:absolute;inset:0;width:100%;height:100%};right:10px;bottom:calc(var(--strip) + 6px);margin:0;background:#fff3dc;border-radius:10px;padding:2px 10px}body.game #vmsg:empty{display:none}
-body.game #rmenu{display:none;position:fixed;right:8px;bottom:calc(var(--strip) + 8px);width:min(380px,calc(100vw - 16px));max-height:calc(100vh - var(--strip) - 20px);overflow:auto;z-index:20;background:#fff3dc;border:3px solid #8a5a38;border-radius:16px;padding:12px}body.game.menuon #rmenu{display:block}
-body.game #rmenu .card{border:0;border-image:none;filter:none;margin:0 0 12px;padding:0}body.game #rback{display:inline-block}body.game #toast{bottom:calc(var(--strip) + 14px)}
-@media(max-width:700px) and (orientation:portrait){body.game{--strip:226px}body.game .side{grid-template:auto auto/auto auto;align-content:space-between}body.game #vctrl{grid-area:2/1}body.game .tiles{grid-area:1/1/2/3;height:172px;display:grid;grid-template:1fr 1fr/repeat(4,1fr)}body.game .tile{max-width:none;height:auto;min-height:0}body.game .side button{height:36px}#rhint{display:none}}
+body.full{--strip:clamp(84px,min(19vh,12vw),200px);overflow:hidden;background:#fff3dc}
+body.full .top,body.full #hello,body.full #flakes,body.full #scene,body.full #rescard,body.full #group,body.full #ordercard,body.full #leaveb,body.full #hostcard h2{display:none}
+body.full #stage{position:fixed;inset:0 0 var(--strip) 0;border:0;border-image:none;filter:none;z-index:5;background:#51414f}body.full #stage::before{display:none}body.full #stagev,body.full #stageinfo,body.full #stage.scrme::after{border-radius:0}
+body.full .side{position:fixed;inset:auto 0 0 0;top:auto;height:var(--strip);z-index:6;display:grid;grid-template:auto auto/minmax(0,1fr) auto;align-content:center;gap:5px 8px;padding:4px 6px;background:#fff3dc;border-top:3px solid #8a5a38}
+body.full #vctrl{grid-area:1/2}body.full #rbar{grid-area:2/2}body.full .tiles{grid-area:1/1/3/2;min-width:0;height:calc(var(--strip) - 15px);display:flex;gap:4px;justify-content:center}body.full .tile{flex:1 1 0;min-width:0;max-width:calc(var(--strip)*1.7);height:100%;aspect-ratio:auto;border-width:2px;border-radius:10px;box-shadow:none}body.full .tile .av{width:auto;max-width:none;height:50%;font-size:22px}body.full .tile .nm{font-size:12px;left:3px;bottom:2px;padding:0 6px}
+body.full .side button{border:0;border-image:none;background:#f3dcb0;color:#4a2c17;border-radius:10px;min-height:0;height:clamp(24px,calc((var(--strip) - 46px)/3),38px);padding:0 9px;font-size:13px;line-height:1;white-space:nowrap}body.full .side #rnext,body.full .side #joinbtn,body.full .side #shgo,body.full .side #shstop{background:var(--berry);color:#fff}
+body.full #vctrl{margin:0;flex-wrap:nowrap;gap:5px;align-self:end}body.full #vctrl button{flex:1}body.full #vctrl #camb span,body.full #vctrl #micb span{display:none}body.full #camb,body.full #micb{font-size:17px!important;position:relative}body.full #camb.off,body.full #micb.off{background:#e8a598!important}body.full #camb.off::after,body.full #micb.off::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:3px;border-radius:3px;background:#b01e1e;transform:translate(-50%,-50%) rotate(-45deg)}
+body.full .side:has(#joinbtn:not(.hidden)) #vctrl{flex-direction:column}body.full #rbar{display:flex;flex-direction:column;gap:5px}.r1{display:flex;gap:5px}.r1:empty{display:none}.r1 button{flex:1}#rhint{display:block;font-size:12px;line-height:14px;font-weight:700;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7a6450}#rhint:empty{display:none}
+body.full #scrbar{inset:auto auto 8px 8px;background:#0009;border-radius:99px;padding:2px 14px}body.full #scrfull{display:none}
+@media(max-height:560px){#rhint{display:none}body.full #rbar{flex-direction:row}body.full .side button{height:clamp(24px,calc((var(--strip) - 19px)/2),38px)}}
+body.game .tile video{opacity:0}.tile canvas{position:absolute;inset:0;width:100%;height:100%};right:10px;bottom:calc(var(--strip) + 6px);margin:0;background:#fff3dc;border-radius:10px;padding:2px 10px}body.full #vmsg:empty{display:none}
+body.full #rmenu{display:none;position:fixed;right:8px;bottom:calc(var(--strip) + 8px);width:min(380px,calc(100vw - 16px));max-height:calc(100vh - var(--strip) - 20px);overflow:auto;z-index:20;background:#fff3dc;border:3px solid #8a5a38;border-radius:16px;padding:12px}body.full.menuon #rmenu{display:block}
+body.full #rmenu .card{border:0;border-image:none;filter:none;margin:0 0 12px;padding:0}body.full #rback{display:inline-block}body.full #toast{bottom:calc(var(--strip) + 14px)}
+@media(max-width:700px) and (orientation:portrait){body.full{--strip:226px}body.full .side{grid-template:auto auto/auto auto;align-content:space-between}body.full #vctrl{grid-area:2/1}body.full .tiles{grid-area:1/1/2/3;height:172px;display:grid;grid-template:1fr 1fr/repeat(4,1fr)}body.full .tile{max-width:none;height:auto;min-height:0}body.full .side button{height:36px}#rhint{display:none}}
 </style>
 </head>
 <body>
@@ -173,7 +176,7 @@ body.game #rmenu .card{border:0;border-image:none;filter:none;margin:0 0 12px;pa
    <button id="joinbtn">進入視訊（開鏡頭）</button><button class="alt" id="joinaudio">只開聲音進入</button>
    <button class="alt hidden" id="camb">鏡頭</button><button class="alt hidden" id="micb">麥克風</button><button class="alt hidden" id="leaveb">離開視訊</button>
   </div>
-  <div id="rbar"><div><button id="rprev" class="hidden" aria-label="上一頁">←</button><button id="rnext" class="hidden">下一步 →</button><button id="rfull" aria-label="全螢幕">⛶</button><button id="rmore" aria-label="更多">☰</button></div><span id="rhint"></span></div>
+  <div id="rbar"><div class="r1 hidden" id="rnav"><button id="rprev" aria-label="上一頁">←</button><button id="rnext">下一步 →</button></div><div class="r1" id="rsh"></div><div class="r1"><button id="rfull" aria-label="全螢幕">⛶</button><button id="rmore" aria-label="更多">☰</button></div><span id="rhint"></span></div>
   <p class="hint" id="vmsg"></p>
   <div class="card" id="ordercard"><h2>開箱順序</h2><div id="order"></div></div>
  </div>
@@ -248,7 +251,7 @@ function mirrorDraw(){document.querySelectorAll(".tile").forEach(t=>{const v=t.q
  const r=Math.min(2,devicePixelRatio||1),w=Math.round(t.clientWidth*r),h=Math.round(t.clientHeight*r),k=Math.max(w/v.videoWidth,h/v.videoHeight);if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}c.style.transform=v.style.transform;try{c.getContext("2d").drawImage(v,(v.videoWidth-w/k)/2,(v.videoHeight-h/k)/2,w/k,h/k,0,0,w,h)}catch(e){}})}
 window.onRecapTap=()=>document.body.classList.remove("menuon");
 document.addEventListener("click",e=>{const id=e.target.id;if(id==="rmore")document.body.classList.toggle("menuon");else if(id==="rfull"){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast("這個瀏覽器不能全螢幕"));else toast("這個瀏覽器不能全螢幕")}else if(!e.target.closest("#rmenu"))onRecapTap();try{rctl().wake()}catch(x){}});
-function recapFrame(){let f=$("#rframe");["#rprev","#rnext"].forEach(s=>$(s).classList.toggle("hidden",me!==0));if(!game())onRecapTap();document.body.classList.toggle("game",game());mirror();
+function recapFrame(){let f=$("#rframe");$("#rnav").classList.toggle("hidden",me!==0||!game());if(!recap())onRecapTap();document.body.classList.toggle("game",game());document.body.classList.toggle("full",recap());mirror();
  if(game()&&!f){f=document.createElement("iframe");f.id="rframe";f.title="年度回顧";f.allow="autoplay";f.src=RECAP_SRC();$("#stage").prepend(f)}
  else if(!game()&&f){try{rctl().leave()}catch(e){}f.remove();onRecapHint("")}}
 document.addEventListener("keydown",e=>{if(me!==0||!game()||e.repeat||!rctl()||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(e.key===" "&&e.target.tagName==="BUTTON")return;
@@ -259,7 +262,7 @@ function renderAll(){if(me===null)return;recapFrame();
  stageInfo();renderOrder();renderVote();renderHost();renderRes();renderGal();
  document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("cur",spot()===t.dataset.s));party()}
 function stageInfo(){const s=S.st,el=$("#stageinfo");let h="";
- if(recap()){el.dataset.k="";el.innerHTML=`<div class="big">${game()?"⭐ 年度回顧特別版":"🎬 年度回顧時間"}</div><div class="sm">${game()?"載入中……":"想分享的人，按「分享我的螢幕」"}</div>`;return}
+ if(recap()){el.dataset.k="";el.innerHTML=`<div class="big">${game()?"⭐ 年度回顧特別版":"🎬 年度回顧時間"}</div><div class="sm">${game()?"載入中……":"想分享的人，用電腦按右下角的「分享螢幕」<br>有聲音的話，請用 Chrome 或 Edge 選「分頁」，並打開「同時分享分頁音訊」"}</div>`;return}
  if(s.phase==="spin"){const key="s"+s.spin;if(el.dataset.k===key)return;el.dataset.k=key;el.innerHTML=wheelHtml();runWheel();return}
  if(spotRev()===undefined)el.dataset.k="";
  if(s.phase==="lobby")h=`<div class="big">🎄 歡迎來到開箱室</div><div class="sm">等大家到齊，主持人會用轉盤抽出開箱順序</div>`;
@@ -414,7 +417,7 @@ function refreshVideo(){if(!room)return;let changed=false;
 const shareOK=()=>recap()&&!game();
 function sharing(){if(!room||!shareOK())return null;for(let i=0;i<8;i++){const p=partOf(i),pub=p&&p.getTrackPublication(LK().Track.Source.ScreenShare);if(pub&&pub.track&&!pub.isMuted)return{i,track:pub.track}}return null}
 let shareBusy=false;
-function renderShare(){const c=$("#sharecard");c.classList.toggle("hidden",!shareOK());if(!shareOK())return;const sh=sharing(),can=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);let h=`<h2>🎬 年度回顧分享</h2>`;
+function renderShare(){const c=$("#sharecard");c.classList.toggle("hidden",!shareOK());const sh=sharing(),can=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia),q=!shareOK()||!room||!can||sh&&sh.i!==me?"":sh?`<button id="shstop">停止分享</button>`:`<button id="shgo">分享螢幕</button>`,b=$("#rsh");if(b.dataset.h!==q){b.innerHTML=q;b.dataset.h=q}if(!shareOK())return;let h=`<h2>🎬 年度回顧分享</h2>`;
  if(sh&&sh.i===me)h+=`<p class="hint">大家正在看你的螢幕。</p><div class="ctrl"><button id="shstop">停止分享</button></div>`;
  else if(sh)h+=`<p class="hint">${nick(sh.i)}正在分享，結束後就可以換下一位。</p>`;
  else if(!room)h+=`<p class="hint">先按「進入視訊」，才能看到大家的分享，或分享自己的。</p>`;
@@ -437,7 +440,7 @@ function updateStage(){shareGuard();vfps();renderShare();const sh=sharing(),mine
  if(tr){if(v._tr!==tr){v._tr&&v._tr.detach(v);tr.attach(v);v._tr=tr}v.style.transform=!sh&&+o===me?"scaleX(-1)":"";$("#stage").classList.add("hasv")}
  else{if(v._tr){v._tr.detach(v);v._tr=null}$("#stage").classList.remove("hasv")}}
 function vstate(){const on=!!room;$("#joinbtn").classList.toggle("hidden",on);$("#joinaudio").classList.toggle("hidden",on);["#camb","#micb","#leaveb"].forEach(s=>$(s).classList.toggle("hidden",!on));
- if(on){const lp=room.localParticipant;$("#camb").textContent=lp.isCameraEnabled?"📷 關鏡頭":"📷 開鏡頭";$("#micb").textContent=lp.isMicrophoneEnabled?"🎤 關麥克風":"🎤 開麥克風"}}
+ if(on){const lp=room.localParticipant;[["#camb","📷","鏡頭",lp.isCameraEnabled],["#micb","🎤","麥克風",lp.isMicrophoneEnabled]].forEach(([s,i,n,on])=>{const b=$(s),t=(on?"關":"開")+n;b.innerHTML=i+"<span> "+t+"</span>";b.title=t;b.setAttribute("aria-label",t);b.classList.toggle("off",!on)})}}
 async function join(withCam){if(room||!LK()||typeof LK_TOKEN_SERVER==="undefined"||!LK_TOKEN_SERVER)return;
  $("#joinbtn").disabled=$("#joinaudio").disabled=true;$("#vmsg").textContent="連線中……";
  try{const src=LK().TokenSource.developmentTokenServer(LK_TOKEN_SERVER),r=await src.fetch({roomName:"xmas-unbox",participantIdentity:String(me),participantName:S.nick[me]});
