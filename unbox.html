@@ -92,9 +92,14 @@ ol.ord li{background:#fff8ea;border:1px solid #e6cfa4}
 .wheelwrap{display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:center}.wheelsvg{height:calc(100% - 26px);max-height:100%;width:auto;filter:drop-shadow(0 4px 6px #0006)}#wheelg{transform-origin:0 0;transform-box:view-box}#stage.hasv #stageinfo .wheelwrap{display:none}
 .bulb{fill:#ffe27a;animation:blink .9s infinite}.bulb.b1{animation-delay:.45s;fill:#ff9d8a}@keyframes blink{50%{opacity:.35}}
 #wheelmsg.win{font-size:26px;font-weight:800;color:#ffe27a;animation:pop .5s}@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
-#group img{width:100%;border-radius:12px;cursor:zoom-in;display:block}
+#album{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+#album button{all:unset;cursor:pointer;text-align:center;font-size:13px;font-weight:700}#album img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;display:block;box-shadow:0 3px 8px #4a322255}
+#album button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:10px}
+#pop{position:fixed;inset:0;z-index:32;background:#1b2552e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;color:#fff8ea}
+#pop img{max-width:94vw;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);border-radius:12px;box-shadow:0 8px 30px #0008}
+#pop .ctrl{justify-content:center;margin:0}#popt{font-weight:800;font-size:18px}
 #cam{position:fixed;inset:0;z-index:35;background:#1b2552f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff8ea;text-align:center;padding:12px}
-#cam video{max-width:94vw;max-height:66vh;border-radius:16px;border:5px solid #fff8ea;transform:scaleX(-1);background:#000}
+#cam video{max-width:94vw;max-height:66vh;border-radius:16px;border:5px solid #fff8ea;transform:scaleX(-1);background:#000;aspect-ratio:2.1;object-fit:cover;width:min(94vw,900px)}#cam.tall video{aspect-ratio:1;width:min(80vw,60vh)}
 #cnt{font-size:84px;font-weight:800;line-height:1;color:#ffe27a}
 #cam.flash{background:#fff}
 </style>
@@ -116,8 +121,8 @@ ol.ord li{background:#fff8ea;border:1px solid #e6cfa4}
   <div id="hostcard" class="card host hidden"></div>
   <div id="rescard" class="card hidden"><h2>公布結果</h2><div id="results"></div><h3>計分排行</h3><div id="rank"></div></div>
   <div id="group" class="card hidden"><h2>📸 大合照</h2><p class="hint" id="gphint"></p>
-   <img id="gpimg" class="hidden" alt="大家和禮物的合照" data-lb="1">
-   <div class="ctrl"><button id="gpdl" class="hidden">下載合照</button><button class="alt hidden" id="gpre">重拍我的（倒數 3 秒）</button><button class="alt" id="upbtn">自己拍／選一張</button><input type="file" id="upfile" accept="image/*" class="hidden"></div></div>
+   <div id="album"></div>
+   <div class="ctrl"><button class="alt hidden" id="gpre">重拍我的（倒數 3 秒）</button><button class="alt hidden" id="upbtn">自己拍／選一張</button><input type="file" id="upfile" accept="image/*" class="hidden"></div></div>
  </div>
  <div class="side">
   <div class="tiles" id="tiles"></div>
@@ -132,7 +137,7 @@ ol.ord li{background:#fff8ea;border:1px solid #e6cfa4}
 </div>
 </div>
 <div id="cam" class="hidden"><div style="font-size:22px;font-weight:800">拿好禮物，看鏡頭！</div><video autoplay playsinline muted></video><div id="cnt"></div></div>
-<div id="lb" class="hidden"><img alt=""></div>
+<div id="pop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="popt"><div id="popt"></div><img id="popimg" alt="大家和禮物的合照"><div class="ctrl"><button class="alt" id="popprev">← 上一張</button><button id="popdl">下載</button><button class="alt" id="popx">✕ 關閉</button><button class="alt" id="popnext">下一張 →</button></div></div>
 <div id="toast" class="hidden"></div>
 
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
@@ -170,7 +175,7 @@ function start(){if(started)return;started=true;
  L(db.collection("profiles"),s=>{s.forEach(d=>{const p=d.data().photo;S.photo[+d.id]=/^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(p||"")?p:""});tilesInfo()});
  L(db.collection("unbox"),s=>{S.revs={};let st=null;s.forEach(d=>{if(d.id==="state")st=d.data();else if(d.id.startsWith("rev_"))S.revs[d.id.slice(4)]=d.data().giver});S.st=Object.assign({phase:"lobby",order:[],cur:-1,revealIdx:0,all:[]},st||{});renderAll();updateStage();spinWatch();shotWatch()});
  L(db.collection("votes"),s=>{S.votes={};s.forEach(d=>S.votes[d.id]=d.data().pick);renderAll()});
- L(db.collection("ubphotos"),s=>{S.gp={};s.forEach(d=>{const p=d.data().photo;if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p||""))S.gp[d.id]=p});S.gpv=(S.gpv||0)+1;renderGal()});
+ L(db.collection("ubphotos"),s=>{S.gp={};s.forEach(d=>{const p=d.data().photo;if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p||""))S.gp[d.id]=p});gotPhotos()});
  db.doc("assignments/"+me).get().then(d=>{S.myTo=d.exists?String(d.data().to):null;renderAll()}).catch(e=>console.warn(e));
  tilesInfo();renderAll();vstate();
  if(typeof LK_TOKEN_SERVER==="undefined"||!LK_TOKEN_SERVER){$("#vmsg").textContent="視訊還沒設定好（缺 Token server ID）。流程功能仍可使用。";$("#joinbtn").disabled=$("#joinaudio").disabled=true}
@@ -205,46 +210,58 @@ function renderHost(){const c=$("#hostcard");if(me!==0){c.classList.add("hidden"
  if(s.phase==="lobby"){h+=`<p class="hint">勾選今天有到的人，抽順序：</p><div class="chk">`+NAMES.map((_,i)=>`<label><input type="checkbox" data-chk="${i}" ${S.pick[i]?"checked":""}> ${nick(i)}${online(i)?" 🟢":""}</label>`).join("")+`</div><div class="ctrl"><button id="hstart">🎡 開始開箱（轉第一位）</button></div>`}
  else if(s.phase==="spin")h+=`<p class="hint">轉盤轉動中…轉完會自動開始這位的開箱</p><div class="ctrl"><button class="alt" id="hskip">直接揭曉</button></div>`
  else if(s.phase==="open"){const o=s.order[s.cur],n=Object.keys(S.votes).filter(k=>k.startsWith(o+"_")).length,last=s.order.length>=s.all.length;h+=`<p class="hint">這份已有 ${n} 人投票</p><div class="ctrl"><button id="hnext">${last?"全部開完":"🎡 轉盤抽下一位"}</button></div>`}
- else if(s.phase==="between")h+=`<p class="hint">建議先拍大合照，再公布答案</p><div class="ctrl"><button id="hshot">📸 大合照（倒數 5 秒）</button><button id="hrev">開始公布答案</button></div>`;
- else if(s.phase==="reveal")h+=`<p class="hint">已公布 ${s.revealIdx} / ${s.order.length}</p><div class="ctrl"><button id="hrevnext">公布下一位</button></div>`;
- else h+=`<p class="hint">整場結束，辛苦了！</p><div class="ctrl"><button id="hshot">📸 大合照（倒數 5 秒）</button></div>`;
+ else if(s.phase==="between")h+=`<p class="hint">建議先拍大合照，再公布答案</p><div class="ctrl"><button id="hshot">${s.shot?"📸 再拍一張（倒數 5 秒）":"📸 大合照（倒數 5 秒）"}</button><button id="hrev">開始公布答案</button></div>`;
+ else if(s.phase==="reveal")h+=`<p class="hint">已公布 ${s.revealIdx} / ${s.order.length}</p><div class="ctrl"><button id="hrevnext">公布下一位</button><button id="hshot">${s.shot?"📸 再拍一張（倒數 5 秒）":"📸 大合照（倒數 5 秒）"}</button></div>`;
+ else h+=`<p class="hint">整場結束，辛苦了！</p><div class="ctrl"><button id="hshot">${s.shot?"📸 再拍一張（倒數 5 秒）":"📸 大合照（倒數 5 秒）"}</button></div>`;
  h+=`<div class="ctrl" style="margin-top:12px"><button class="alt" id="hreset">重置整場</button></div>`;
  if(c.dataset.h!==h){c.innerHTML=h;c.dataset.h=h}c.classList.remove("hidden")}
 function renderRes(){const s=S.st,c=$("#rescard"),done=s.order.filter(o=>S.revs[o]!==undefined);if(!done.length){c.classList.add("hidden");return}
  $("#results").innerHTML=done.map(o=>`<div class="res"><b>${nick(o)}</b> 收到 ← <b>${nick(S.revs[o])}</b> 送的　<span class="hint">${rightNames(o)}</span></div>`).join("");
  const sc=scores(),r=NAMES.map((_,i)=>i).sort((a,b)=>sc[b]-sc[a]||a-b);$("#rank").innerHTML=r.map((i,k)=>`<div class="rank"><b>${k+1}</b>${nick(i)}<span class="hint">猜中 ${sc[i]} 份</span></div>`).join("");c.classList.remove("hidden")}
-let gpKey="",gpUrl="";
-function renderGal(){const s=S.st,show=["between","reveal","done"].includes(s.phase),ks=Object.keys(S.gp).sort();$("#group").classList.toggle("hidden",!show);if(!show)return;
- $("#gphint").textContent=ks.length?`已有 ${ks.length} 人入鏡，有人補拍會自動更新。手機可以長按圖片儲存。`:"主持人按下後，每個人的畫面會一起倒數、自動拍照，再拼成一張合照。沒開鏡頭的人可以自己補一張。";
- $("#gpre").classList.toggle("hidden",!(room&&camTrack(room.localParticipant)));
- const key=ks.length?S.gpv+"|"+S.nick.join("|"):"";if(key===gpKey)return;gpKey=key;
- if(!key){$("#gpimg").classList.add("hidden");$("#gpdl").classList.add("hidden");return}
- makeGroup(ks).then(b=>{if(gpKey!==key||!b)return;if(gpUrl)URL.revokeObjectURL(gpUrl);gpUrl=URL.createObjectURL(b);$("#gpimg").src=gpUrl;$("#gpimg").classList.remove("hidden");$("#gpdl").classList.remove("hidden")}).catch(e=>{console.warn(e);gpKey="";toast("合照產生失敗，重新整理再試一次")})}
-const AST="assets/";
-const loadImg=src=>new Promise(r=>{const i=new Image();if(!src.startsWith("data:"))i.crossOrigin="anonymous";i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-async function makeGroup(ks){
- const got=await Promise.all([loadImg(AST+"sky.webp"),loadImg(AST+"frame.webp"),...ks.map(k=>loadImg(S.gp[k]))]),sky=got[0],fr=got[1],ph=ks.map((k,i)=>({k,im:got[i+2]})).filter(p=>p.im);if(!ph.length)return null;
- const cols=ph.length===1?1:2,rows=Math.ceil(ph.length/cols),cw=540,ch=405,gap=36,cap=58,M=50,B=80,W=M*2+B*2+cols*cw+(cols-1)*gap+40,w0=Math.max(W,900),H=M*2+B*2+170+rows*(ch+cap)+(rows-1)*20,c=document.createElement("canvas"),g=c.getContext("2d");c.width=w0;c.height=H;
- const cover=(im,x,y,w,h)=>{const r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r;g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h)};
- g.fillStyle="#7986b2";g.fillRect(0,0,w0,H);if(sky)cover(sky,0,0,w0,H);
- const x=M,y=M,w=w0-M*2,h=H-M*2;
- if(fr){const a=80,sx=[0,a,fr.width-a,fr.width],sy=[0,a,fr.height-a,fr.height],dx=[x,x+B,x+w-B,x+w],dy=[y,y+B,y+h-B,y+h];for(let i=0;i<3;i++)for(let j=0;j<3;j++)g.drawImage(fr,sx[i],sy[j],sx[i+1]-sx[i],sy[j+1]-sy[j],dx[i],dy[j],dx[i+1]-dx[i],dy[j+1]-dy[j])}
- else{g.fillStyle="#fff8ea";g.fillRect(x,y,w,h)}
- const F='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';g.textAlign="center";g.textBaseline="middle";
- g.fillStyle="#8c3f2f";g.font="800 58px "+F;g.fillText("2026 瘋女人聖誕大會",w0/2,y+B+45);g.fillStyle="#7a6450";g.font="700 28px "+F;g.fillText("2026.12.29　交換禮物大合照",w0/2,y+B+108);
- ph.forEach((p,i)=>{const r=Math.floor(i/cols),n=r===rows-1?ph.length-r*cols:cols,rw=n*cw+(n-1)*gap,px=(w0-rw)/2+(i%cols)*(cw+gap),py=y+B+160+r*(ch+cap+20),im=p.im;
-  g.save();g.shadowColor="#4a322266";g.shadowBlur=14;g.shadowOffsetY=5;g.fillStyle="#fff";g.fillRect(px-10,py-10,cw+20,ch+cap);g.restore();
-  g.save();g.beginPath();g.rect(px,py,cw,ch);g.clip();
-  if(im.width/im.height<1.1){cover(im,px,py,cw,ch);g.fillStyle="#2b3a35b0";g.fillRect(px,py,cw,ch);const k=ch/im.height;g.drawImage(im,px+(cw-im.width*k)/2,py,im.width*k,ch)}else cover(im,px,py,cw,ch);g.restore();
-  g.fillStyle="#4a3222";g.font="800 28px "+F;g.fillText(S.nick[+p.k]||"",px+cw/2,py+ch+22,cw-20)});
- return new Promise(r=>c.toBlob(r,"image/jpeg",.92))}
+/* 大合照相簿：每按一次「大合照」多一張。base＝開拍前就有的舊照片，不算進這一張 */
+let album=[],popAt=-1,albKey="",shotLock=0;
+function newShot(id,base,quiet){album.push({id,base,photos:{},url:"",v:0,popped:quiet});gotPhotos()}
+function gotPhotos(){const e=album[album.length-1];if(e){let ch=false;for(const k in S.gp)if(S.gp[k]!==e.base[k]&&S.gp[k]!==e.photos[k]){e.photos[k]=S.gp[k];ch=true}
+  if(ch){clearTimeout(e.t);e.t=setTimeout(()=>drawShot(e),700)}}renderGal()}
+async function drawShot(e){const v=++e.v;try{const b=await makeGroup(e.photos);if(v!==e.v||!album.includes(e))return;if(e.url)URL.revokeObjectURL(e.url);e.url=URL.createObjectURL(b);renderGal();
+  if(!e.popped){e.popped=true;openPop(album.indexOf(e))}else if(album[popAt]===e)openPop(popAt)}catch(x){console.warn(x);toast("合照產生失敗，重新整理再試一次")}}
+function clearAlbum(){album.forEach(e=>{clearTimeout(e.t);if(e.url)URL.revokeObjectURL(e.url)});album=[];closePop()}
+function openPop(i){const e=album[i];if(!e||!e.url)return;popAt=i;$("#popt").textContent=`大合照 第 ${i+1} 張`;$("#popimg").src=e.url;$("#popprev").classList.toggle("hidden",!(album[i-1]&&album[i-1].url));$("#popnext").classList.toggle("hidden",!(album[i+1]&&album[i+1].url));const was=$("#pop").classList.contains("hidden");$("#pop").classList.remove("hidden");if(was)$("#popx").focus()}
+function closePop(){popAt=-1;$("#pop").classList.add("hidden")}
+function renderGal(){const show=["between","reveal","done"].includes(S.st.phase),n=album.length;$("#group").classList.toggle("hidden",!show);if(!show)return;loadTpl();
+ $("#gphint").textContent=n?`最新一張有 ${Object.keys(album[n-1].photos).length} 人入鏡，補拍會更新最新這張。重新整理網頁後只會留下最新一張，喜歡的請先下載。`:"主持人按下後，每個人的畫面會一起倒數、自動拍照，再拼成一張合照。可以拍很多張。";
+ $("#gpre").classList.toggle("hidden",!(n&&room&&camTrack(room.localParticipant)));$("#upbtn").classList.toggle("hidden",!n);
+ const key=album.map(e=>e.url).join("|");if(key===albKey)return;albKey=key;$("#album").innerHTML=album.map((e,i)=>e.url?`<button type="button" data-alb="${i}"><img src="${e.url}" alt="">第 ${i+1} 張</button>`:"").join("")}
+document.addEventListener("click",e=>{const id=e.target.id;if(id==="popx"||id==="pop")closePop();else if(id==="popprev")openPop(popAt-1);else if(id==="popnext")openPop(popAt+1);
+ else if(id==="popdl"&&album[popAt]){const a=document.createElement("a");a.href=album[popAt].url;a.download=`2026瘋女人聖誕大會合照-${popAt+1}.jpg`;document.body.append(a);a.click();a.remove()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePop()});
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+let tplP=null;const loadTpl=()=>tplP||(tplP=loadImg("assets/group-template.png").then(i=>{if(!i)tplP=null;return i}));
+/* 模板（1024×1536）裡 8 個相片窗：c 中心、s 尺寸、a 角度、p 外框（用來裁切） */
+const WIN=[
+{c:[253,376],s:[464,237],a:-9,p:[483,348,483,358,458,461,457,461,457,462,455,463,455,464,449,465,54,527,47,527,46,527,46,526,44,525,44,524,42,522,41,516,12,312,12,309,12,308,15,304,15,303,16,303,18,301,121,280,454,226,456,226,460,227,460,228,461,228,463,231,464,231,465,235]},
+{c:[743,403],s:[507,247],a:12,p:[1011,352,1011,359,969,547,967,549,967,550,965,551,963,553,962,553,952,553,516,480,476,472,476,471,475,471,474,469,472,467,472,466,472,460,472,459,526,240,527,240,529,237,530,237,530,236,534,235,535,235,577,242,1006,345,1006,346,1007,346,1010,350,1011,350,1011,351]},
+{c:[251,694],s:[465,223],a:6.5,p:[491,629,472,780,469,791,468,791,468,792,426,821,426,822,425,822,419,822,19,779,14,778,14,777,11,775,11,774,10,774,10,773,10,762,36,570,36,569,39,565,39,564,42,562,42,561,43,561,44,561,403,602,486,622,488,624,489,624,489,625,491,627,491,628]},
+{c:[754,689],s:[489,213],a:-4,p:[1004,762,1004,771,1004,772,1003,772,1003,773,1000,775,1000,776,999,776,567,809,564,809,563,809,561,807,518,778,518,777,517,777,517,776,504,615,504,614,505,610,507,608,508,606,509,606,509,605,513,604,977,567,982,567,986,568,986,569,987,569,988,571,991,575,991,576]},
+{c:[251,988],s:[469,207],a:-6.5,p:[494,1048,494,1058,494,1059,492,1061,492,1062,490,1063,490,1064,484,1065,42,1116,36,1116,35,1116,33,1114,31,1113,31,1112,30,1112,29,1107,17,1001,17,994,17,993,18,993,18,992,119,904,121,902,122,902,433,869,437,869,438,869,440,871,441,871,471,908,473,910,474,916]},
+{c:[752,981],s:[474,217],a:-6.5,p:[998,1051,998,1055,998,1056,997,1056,997,1057,993,1060,993,1061,987,1062,539,1111,534,1111,533,1111,533,1110,529,1107,529,1106,528,1106,528,1105,510,922,510,921,510,920,513,916,513,915,514,915,516,913,577,900,903,856,966,857,970,858,970,859,972,860,972,861,973,861,974,867]},
+{c:[241,1289],s:[456,246],a:5.5,p:[478,1200,461,1347,460,1353,459,1353,420,1404,419,1404,419,1405,381,1417,376,1417,10,1390,9,1390,9,1389,7,1388,6,1386,4,1384,4,1383,4,1382,26,1154,26,1153,28,1151,30,1148,31,1148,31,1147,32,1147,33,1147,471,1191,472,1191,474,1193,475,1193,475,1194,478,1198,478,1199]},
+{c:[745,1288],s:[506,239],a:5,p:[1005,1202,984,1413,984,1414,982,1416,982,1417,980,1418,980,1419,976,1420,972,1420,526,1388,522,1387,522,1386,487,1354,487,1353,486,1353,486,1352,486,1343,509,1157,509,1156,511,1154,514,1150,515,1150,515,1149,516,1149,517,1149,996,1192,1000,1193,1000,1194,1001,1194,1002,1196,1005,1200,1005,1201]}
+];
+async function makeGroup(photos){const tpl=await loadTpl();if(!tpl)throw new Error("template");
+ const K=1.5,c=document.createElement("canvas"),g=c.getContext("2d");c.width=1024*K;c.height=1536*K;g.scale(K,K);g.imageSmoothingQuality="high";
+ const ims=await Promise.all(WIN.map((_,i)=>photos[i]?loadImg(photos[i]):null));
+ WIN.forEach((w,i)=>{const im=ims[i],[W,H]=w.s;g.save();g.beginPath();for(let j=0;j<w.p.length;j+=2)g.lineTo(w.p[j],w.p[j+1]);g.closePath();g.clip();g.translate(w.c[0],w.c[1]);g.rotate(w.a*Math.PI/180);
+  if(!im){const s=g.createLinearGradient(0,-H/2,0,H/2);s.addColorStop(0,"#7986b2");s.addColorStop(1,"#c4c9e3");g.fillStyle=s;g.fillRect(-W/2,-H/2,W,H);g.fillStyle="#fff";for(let k=0;k<26;k++){g.beginPath();g.arc(((k*73+i*31)%100/100-.5)*W,((k*41+i*17)%100/100-.5)*H,1.5+k%4,0,7);g.fill()}g.beginPath();g.ellipse(0,H/2+10,W*.6,H*.25,0,0,7);g.fill()}
+  else{const cover=(w2,h2)=>{const r=Math.max(w2/im.width,h2/im.height),sw=w2/r,sh=h2/r;g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,-w2/2,-h2/2,w2,h2)};cover(W,H);if(im.width/im.height<1.1){g.fillStyle="#2b3a35b0";g.fillRect(-W/2,-H/2,W,H);cover(H,H)}}
+  g.restore()});
+ g.drawImage(tpl,0,0,1024,1536);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error("blob")),"image/jpeg",.92))}
 
 /* ---------- 操作 ---------- */
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.chk;if(k!==undefined)S.pick[+k]=e.target.checked});
 document.addEventListener("click",e=>{const t=e.target;
  if(t.dataset.pick!==undefined){const o=opener();if(o===undefined)return;db.doc(`votes/${o}_${me}`).set({pick:t.dataset.pick}).catch(fail)}
- else if(t.dataset.lb){$("#lb img").src=t.src;$("#lb").classList.remove("hidden")}
- else if(t.closest("#lb"))$("#lb").classList.add("hidden")});
+ else if(t.closest("[data-alb]"))openPop(+t.closest("[data-alb]").dataset.alb)});
 const setSt=o=>db.doc("unbox/state").set(Object.assign({phase:"lobby",order:[],cur:-1,revealIdx:0,all:[]},o)).catch(fail);
 function spinNext(all,order){const left=all.filter(x=>!order.includes(x));setSt({phase:"spin",all,order,cur:order.length-1,pend:left[Math.floor(Math.random()*left.length)],spin:Date.now()+"_"+Math.floor(Math.random()*1e6)})}
 let spinTimer=null,spinSeen="";
@@ -271,9 +288,9 @@ document.addEventListener("click",async e=>{const id=e.target.id,s=S.st;if(!id||
  if(id==="hstart"){const all=S.pick.map((v,i)=>v?String(i):null).filter(Boolean);if(all.length<2)return toast("至少要 2 個人");spinNext(all,[])}
  else if(id==="hskip")spinOpen()
  else if(id==="hnext"){if(s.order.length>=s.all.length)setSt({phase:"between",all:s.all,order:s.order,cur:s.cur});else spinNext(s.all,s.order)}
- else if(id==="hrev"){e.target.disabled=true;if(await loadAsg())setSt({phase:"reveal",all:s.all,order:s.order,cur:s.cur,revealIdx:0});else e.target.disabled=false}
+ else if(id==="hrev"){e.target.disabled=true;if(await loadAsg())setSt({phase:"reveal",all:s.all,order:s.order,cur:s.cur,revealIdx:0,shot:s.shot||""});else e.target.disabled=false}
  else if(id==="hrevnext"){e.target.disabled=true;await revealNext()}
- else if(id==="hshot"){if(Object.keys(S.gp).length&&!confirm("重拍會清掉目前的合照，確定嗎？"))return;e.target.disabled=true;await clearShots();await setSt({...S.st,shot:String(Date.now())});setTimeout(()=>{const b=$("#hshot");if(b)b.disabled=false},7000)}
+ else if(id==="hshot"){if(Date.now()<shotLock)return toast("上一張還在拍，等幾秒再按");shotLock=Date.now()+10000;setSt({...s,shot:String(Date.now())})}
  else if(id==="hreset"){if(!confirm("確定重置整場？投票、公布結果和合照都會清掉。"))return;clearShots();
   const b=db.batch();Object.keys(S.votes).forEach(k=>b.delete(db.doc("votes/"+k)));Object.keys(S.revs).forEach(o=>b.delete(db.doc("unbox/rev_"+o)));ASG=null;b.set(db.doc("unbox/state"),{phase:"lobby",order:[],cur:-1,revealIdx:0,all:[]});b.commit().then(()=>toast("已重置")).catch(fail)}});
 let ASG=null;
@@ -286,7 +303,7 @@ async function revealNext(){const s=S.st,k=s.revealIdx,o=s.order[k];let g=null;
  if(!ASG&&!await loadAsg()){renderHost();return}
  const gs=ASG.map((t,i)=>t===o?String(i):null).filter(x=>x!==null);if(gs.length===1)g=gs[0];
  if(g===null||g===o){renderHost();return toast("核對不到這份禮物的送禮人，先別公布")}
- const b=db.batch(),last=k+1>=s.order.length;b.set(db.doc("unbox/rev_"+o),{giver:g});b.set(db.doc("unbox/state"),{phase:last?"done":"reveal",all:s.all,order:s.order,cur:s.cur,revealIdx:k+1});b.commit().catch(e=>{renderHost();fail(e)})}
+ const b=db.batch(),last=k+1>=s.order.length;b.set(db.doc("unbox/rev_"+o),{giver:g});b.set(db.doc("unbox/state"),{phase:last?"done":"reveal",all:s.all,order:s.order,cur:s.cur,revealIdx:k+1,shot:s.shot||""});b.commit().catch(e=>{renderHost();fail(e)})}
 
 /* 大合照：每個人拍自己，各自的畫面再拼成一張 */
 const clearShots=()=>Promise.all(Object.keys(S.gp).map(k=>{const b=db.batch();b.delete(db.doc("ubphotos/"+k));return b.commit().catch(e=>console.warn(e))}));
@@ -294,14 +311,13 @@ function savePhoto(src,sw,sh){const m=Math.min(1,900/Math.max(sw,sh)),c=document
  let q=.85,p=c.toDataURL("image/jpeg",q);while(p.length>190000&&q>.3){q-=.1;p=c.toDataURL("image/jpeg",q)}
  if(p.length>190000)return toast("照片太大了，換一張");return db.doc("ubphotos/"+me).set({photo:p}).then(()=>toast("拍好了 📸")).catch(fail)}
 let shotSeen=null,snapping=false;
-function shotWatch(){const id=S.st.shot||"";if(shotSeen===null){shotSeen=id;return}if(!id||id===shotSeen)return;shotSeen=id;selfie(5)}
+function shotWatch(){const id=S.st.shot||"";if(S.st.phase==="lobby"&&album.length)clearAlbum();if(shotSeen===null){shotSeen=id;if(id)newShot(id,{},true);return}if(!id||id===shotSeen)return;shotSeen=id;closePop();newShot(id,{...S.gp},false);selfie(5)}
 async function selfie(sec){if(snapping)return;const tr=room?camTrack(room.localParticipant):null;if(!tr)return toast("你沒開鏡頭，請按「自己拍／選一張」補上");
  snapping=true;const o=$("#cam"),v=o.querySelector("video");
- try{$("#lb").classList.add("hidden");o.classList.remove("hidden");tr.attach(v);for(let n=sec;n>0;n--){$("#cnt").textContent=n;await new Promise(r=>setTimeout(r,1000))}
+ try{closePop();o.classList.remove("hidden");tr.attach(v);for(let n=sec;n>0;n--){o.classList.toggle("tall",v.videoHeight>v.videoWidth);$("#cnt").textContent=n;await new Promise(r=>setTimeout(r,1000))}
   $("#cnt").textContent="📸";if(v.videoWidth)savePhoto(v,v.videoWidth,v.videoHeight);else toast("沒拍到，請再補一張");o.classList.add("flash");await new Promise(r=>setTimeout(r,250))}
  catch(e){fail(e)}finally{o.classList.remove("flash");o.classList.add("hidden");tr.detach(v);snapping=false}}
 $("#gpre").onclick=()=>selfie(3);
-$("#gpdl").onclick=()=>{if(!gpUrl)return;const a=document.createElement("a");a.href=gpUrl;a.download="2026瘋女人聖誕大會合照.jpg";document.body.append(a);a.click();a.remove()};
 $("#upbtn").onclick=()=>$("#upfile").click();
 $("#upfile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
  img.onload=()=>{URL.revokeObjectURL(u);savePhoto(img,img.width,img.height)};img.onerror=()=>toast("讀不到這張照片");img.src=u};
