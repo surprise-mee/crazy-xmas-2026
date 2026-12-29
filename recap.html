@@ -12,7 +12,7 @@ button{font:inherit;cursor:pointer;border:0}button:focus-visible{outline:5px sol
 #bg{position:absolute;inset:0 -500px;overflow:hidden}@media(orientation:portrait){#bg{inset:-1400px 0}}#scene{position:absolute;inset:0}
 .strip{position:absolute;left:-500px;right:-500px;height:62px;background:var(--ink);color:var(--bg);font:400 30px/62px "Rubik Mono One","Noto Sans TC";white-space:nowrap;overflow:hidden}
 .strip.t{top:22px;transform:rotate(-1.6deg)}.strip.b{bottom:20px;transform:rotate(1.2deg)}
-.strip span{display:inline-block;animation:mq 26s linear infinite}.strip.b span{animation-direction:reverse}@keyframes mq{to{transform:translateX(-50%)}}
+.strip span{display:inline-block}
 .mid{position:absolute;inset:110px 90px;display:flex;flex-direction:column;justify-content:center;gap:34px}
 .huge{font-weight:900;font-size:190px;line-height:1.02;letter-spacing:-.05em;margin:0}.q{font-weight:900;font-size:68px;line-height:1.22;margin:0;letter-spacing:-.02em;text-wrap:balance}
 .sub{font-size:38px;font-weight:900;margin:0}
@@ -85,7 +85,7 @@ button{font:inherit;cursor:pointer;border:0}button:focus-visible{outline:5px sol
 #gate{position:fixed;inset:0;z-index:50;background:#fbeec2;color:#51414f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px;font-weight:900}#gate h1{font-size:clamp(44px,11vw,130px);line-height:1;margin:0;letter-spacing:-.05em}#gate button{background:#51414f;color:#fbeec2;font-size:26px;font-weight:900;padding:14px 44px;border-radius:99px}#gate a{color:#111}#gate p{margin:0}
 #tool{position:fixed;left:8px;bottom:8px;z-index:40;display:flex;gap:6px;flex-wrap:wrap;align-items:center;opacity:.35;transition:opacity .2s;font-size:14px}#tool:hover,#tool:focus-within{opacity:1}#tool button,#tool label{background:#000c;color:#fff;border-radius:99px;padding:8px 14px;cursor:pointer}#hint{background:#000c;border-radius:99px;padding:8px 14px}
 #turn{position:fixed;left:0;right:0;top:12px;text-align:center;font-weight:900;z-index:41;pointer-events:none;display:none;color:#8a7a88}@media(orientation:portrait) and (max-width:700px){#turn{display:block}}
-@media(prefers-reduced-motion:reduce){.strip span,.reels div{animation:none}}
+@media(prefers-reduced-motion:reduce){.reels div{animation:none}}
 .embed #mic,.embed #host{display:none!important}.embed #tool{opacity:.65;left:auto;right:6px;bottom:4px}.embed #tool button{padding:3px 8px;font-size:12px}
 </style>
 </head>
@@ -168,15 +168,15 @@ async function liveNet(){const L=LivekitClient,r=await L.TokenSource.development
 const ppl={};function person(i){let p=ppl[i];if(p)return p;const el=document.createElement("div");const c=i==="g"?"#555":COL[i];el.className="eye"+(i===me?" self":"");el.innerHTML=`<svg viewBox="0 0 34 40"><path d="M2 2L30 21L17 24L10 37Z" fill="${c}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><span style="background:${c}"></span>`;$("#cur").append(el);return ppl[i]={el,x:800,y:450,tx:800,ty:450,seen:performance.now()}}
 function drop(i){if(ppl[i]){ppl[i].el.remove();delete ppl[i]}}
 const online=()=>Object.keys(ppl).filter(k=>k!=="g").map(Number);
-function frame(t){for(const k in ppl){const p=ppl[k];
+let ft=0;function frame(t){const ez=1-Math.exp(-Math.min(100,t-ft)/55);ft=t;for(const k in ppl){const p=ppl[k];
  if(k==="g"){const s=t/1000;if(p.stop){p.tx=800;p.ty=640}else{p.tx=800+560*Math.sin(s*.7)*Math.cos(s*.23);p.ty=450+300*Math.sin(s*.9)}}
  else if(+k!==me&&t-p.seen>12000){drop(k);continue}
- const dx=p.tx-p.x,dy=p.ty-p.y,f=+k===me?1:.28;p.x+=dx*f;p.y+=dy*f;
+ const dx=p.tx-p.x,dy=p.ty-p.y,f=+k===me?1:ez;if(Math.abs(dx)+Math.abs(dy)<.3&&p.drawn)continue;p.drawn=1;p.x+=dx*f;p.y+=dy*f;
  p.el.style.transform=`translate(${p.x}px,${p.y}px)`}requestAnimationFrame(frame)}
 function tag(){for(const k in ppl)ppl[k].el.lastChild.textContent=k==="g"?(V&&V.ghostName||""):nicks[k]}
 let scale=1,lastSent=0,dirty=false;
 function fit(){scale=Math.min(innerWidth/W,innerHeight/H);$("#stage").style.transform=`scale(${scale}) translate(-50%,-50%)`}addEventListener("resize",fit);fit();
-const at=e=>{const r=$("#stage").getBoundingClientRect();return[clamp((e.clientX-r.left)/scale,0,W),clamp((e.clientY-r.top)/scale,0,H)]};
+const at=e=>{return[clamp((e.clientX-(innerWidth-W*scale)/2)/scale,0,W),clamp((e.clientY-(innerHeight-H*scale)/2)/scale,0,H)]};
 function ripple(x,y,i){const r=document.createElement("div");r.className="rip";r.style.cssText=`left:${x}px;top:${y}px;border-color:${COL[i]}`;$("#cur").append(r);setTimeout(()=>r.remove(),650)}
 function moveMe(e){if(me===null||!net)return;const[x,y]=at(e),p=person(me);p.tx=x;p.ty=y;p.seen=performance.now();dirty=true;if(V&&V.type==="wipe"&&V.phase==="ask")rub(x,y);if(V&&V.type==="number"&&V.phase==="ask"&&me!==HOST&&e.target.closest(".track"))slide(x)}
 $("#stage").addEventListener("pointermove",moveMe);
@@ -205,7 +205,7 @@ function show(v){const newScene=!V||V.i!==v.i,old=V;V=v;if(newScene||v.type!==ol
  if(v.month&&v.month!==lastMonth&&newScene){const f=document.createElement("div");f.id="flash";f.innerHTML=`<span>${esc(v.month)}</span>`;$("#scene").append(f);later(()=>f.remove(),1050);tune([220,330])}lastMonth=v.month||lastMonth;
  (A[v.type]||(()=>{}))(v,newScene);
  if(v.after&&v.phase!=="ask")later(()=>beep(520),1000)}
-const strip=t=>{const s=(esc(t)+"　✦　").repeat(22);return`<div class="strip t" aria-hidden="true"><span>${s}${s}</span></div><div class="strip b" aria-hidden="true"><span>${s}${s}</span></div>`};
+const strip=t=>{const s=(esc(t)+"　✦　").repeat(22);return`<div class="strip t" aria-hidden="true"><span>${s}</span></div><div class="strip b" aria-hidden="true"><span>${s}</span></div>`};
 const after=v=>v.after&&v.phase!=="ask"?`<div class="after">${esc(v.after)}</div>`:"";
 const chips=(v,k)=>`<div class="chips">${Object.keys(v.votes||{}).filter(s=>v.votes[s]===k).map(s=>`<span class="chip" style="background:${COL[s]}">${nk(s)}</span>`).join("")}</div>`;
 const pct=(v,x)=>clamp((x-v.min)/(v.max-v.min)*100,0,100);
@@ -269,7 +269,7 @@ function addMash(n){if(!G.c||G.phase!=="ask"||cur().type!=="mash")return;G.mash+
 function hostMsg(m,from){if(m.t==="hi"){pub(from);sendImgs(from)}
  else if(m.t==="m"&&m.i===G.i)addMash(m.n);
  else if(m.t==="a"&&m.i===G.i&&G.phase==="ask"&&from!==HOST&&num(m.val)){const s=cur();if(num(s.recall)||s.type==="choice"&&!s.opts[m.val]||s.type==="number"&&(m.val<s.min||m.val>s.max))return;G.votes[from]=m.val;G.order=G.order.filter(k=>k!==from).concat(from);const f=G.first[G.i]=G.first[G.i]||{votes:{},order:[]};f.votes[from]=m.val;f.order=f.order.filter(k=>k!==from).concat(from);save();net.send({t:"d",i:G.i,votes:G.votes});live(G.votes)}}
-async function sendImgs(to){for(const id in IM){const s=IM[id],n=Math.ceil(s.length/11000);for(let k=0;k<n;k++){net.send({t:"img",id,k,n,d:s.slice(k*11000,(k+1)*11000)},{to});if(k%8===7)await wait(40)}}}
+async function sendImgs(to){for(const id in IM){const s=IM[id],n=Math.ceil(s.length/11000);for(let k=0;k<n;k++){net.send({t:"img",id,k,n,d:s.slice(k*11000,(k+1)*11000)},{to});if(k%6===5)await wait(60)}}}
 function hint(t){t=t||(G.c?`${G.i+1}/${G.c.scenes.length}　${G.phase==="ask"?"按一下：公布":G.step<steps()?`按一下：下一句 ${G.step}/${steps()}`:"按一下："+((G.c.scenes[G.i+1]||{}).note||"結束")}`:"");$("#hint").textContent=t;if(EMBED)try{parent.onRecapHint(t)}catch(e){}}
 const save=()=>{try{localStorage.setItem("recap-pos",JSON.stringify({i:G.i,scores:G.scores,given:G.given,first:G.first}))}catch(e){}};
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("recap",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});

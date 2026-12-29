@@ -120,8 +120,8 @@ ol.ord li{background:#fff8ea;border:1px solid #e6cfa4}
 .tile.win{border-color:#ffd24d;box-shadow:0 0 14px #ffd24d;opacity:1!important}
 @media (prefers-reduced-motion:reduce){.conf{display:none}.crown,.bub{animation:none}}
 /* 開箱／年度回顧切換 */
-.sw{display:flex;gap:6px;background:#eadbbb;border-radius:99px;padding:5px;margin:4px 0 12px;max-width:380px}
-.sw button{all:unset;box-sizing:border-box;flex:1;text-align:center;cursor:pointer;border-radius:99px;padding:9px 6px;font-weight:700;color:#6b4a30}
+.sw{display:flex;gap:6px;background:#eadbbb;border-radius:99px;padding:5px;margin:4px 0 12px;max-width:470px}
+.sw button{all:unset;box-sizing:border-box;flex:1;text-align:center;cursor:pointer;border-radius:99px;padding:9px 4px;font-weight:700;font-size:14px;color:#6b4a30;white-space:nowrap}
 .sw button[aria-pressed=true]{background:#b9503c;color:#fff}.sw button:disabled{opacity:.45;cursor:default}.sw button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* 螢幕分享 */
 #scrbar{display:none;inset:auto 0 0 0;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:linear-gradient(transparent,#000a);color:#fff8ea;font-weight:700;font-size:14px;z-index:4}
@@ -133,17 +133,18 @@ ol.ord li{background:#fff8ea;border:1px solid #e6cfa4}
 /* 年度回顧：互動頁佔滿整個畫面，視訊一排貼在最下面 */
 #rbar{display:none}#rmenu{display:contents}#rmenu>*{min-width:0}#rback{display:none}
 #rframe{inset:0;width:100%;height:100%;border:0;z-index:3;background:#51414f}#stage.scr #rframe,#stage.scrme #rframe{visibility:hidden}
-body.recap{--strip:clamp(58px,11.5vh,120px);overflow:hidden;background:#fff3dc}
-body.recap .top,body.recap #hello,body.recap #flakes,body.recap #scene,body.recap #rescard,body.recap #group,body.recap #ordercard,body.recap #leaveb,body.recap #hostcard h2{display:none}
-body.recap #stage{position:fixed;inset:0 0 var(--strip) 0;border:0;border-image:none;filter:none;z-index:5;background:#51414f}body.recap #stage::before{display:none}body.recap #stagev,body.recap #stageinfo,body.recap #stage.scrme::after{border-radius:0}
-body.recap .side{position:fixed;inset:auto 0 0 0;top:auto;height:var(--strip);z-index:6;display:flex;align-items:center;gap:6px;padding:5px 8px;background:#fff3dc;border-top:3px solid #8a5a38}
-body.recap .tiles{flex:1;min-width:0;height:100%;display:flex;gap:5px;justify-content:center}body.recap .tile{flex:1 1 0;min-width:0;max-width:calc(var(--strip)*1.7);height:100%;aspect-ratio:auto;border-width:2px;border-radius:10px;box-shadow:none}body.recap .tile .av{width:auto;height:56%;font-size:16px}body.recap .tile .nm{font-size:11px;left:3px;bottom:2px;padding:0 5px}
-body.recap .side button{border:0;border-image:none;background:#f3dcb0;color:#4a2c17;border-radius:10px;min-height:0;height:calc((var(--strip) - 19px)/2);max-height:40px;padding:0 10px;font-size:13px;line-height:1;white-space:nowrap}body.recap .side #rnext,body.recap .side #joinbtn{background:var(--berry);color:#fff}
-body.recap #vctrl{margin:0;flex-direction:column;flex-wrap:nowrap;gap:5px}body.recap #rbar{display:flex;flex-direction:column;gap:4px;justify-content:center}#rbar>div{display:flex;gap:5px}#rhint{font-size:12px;font-weight:700;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7a6450}
-body.recap #vmsg{position:fixed;right:10px;bottom:calc(var(--strip) + 6px);margin:0;background:#fff3dc;border-radius:10px;padding:2px 10px}body.recap #vmsg:empty{display:none}
-body.recap #rmenu{display:none;position:fixed;right:8px;bottom:calc(var(--strip) + 8px);width:min(380px,calc(100vw - 16px));max-height:calc(100vh - var(--strip) - 20px);overflow:auto;z-index:20;background:#fff3dc;border:3px solid #8a5a38;border-radius:16px;padding:12px}body.recap.menuon #rmenu{display:block}
-body.recap #rmenu .card{border:0;border-image:none;filter:none;margin:0 0 12px;padding:0}body.recap #rback{display:inline-block}body.recap #toast{bottom:calc(var(--strip) + 14px)}
-@media(max-width:700px) and (orientation:portrait){body.recap{--strip:112px}body.recap .side{flex-wrap:wrap;align-content:space-between}body.recap .tiles{flex:0 0 100%;height:50px;gap:3px}body.recap .tile .nm{font-size:9px;padding:0 3px;left:1px;bottom:0}body.recap .side button{height:36px}body.recap #vctrl{flex-direction:row}body.recap #rbar{flex-direction:row-reverse;margin-left:auto;align-items:center}#rhint{max-width:70px}}</style>
+body.game{--strip:clamp(70px,min(16vh,11vw),176px);overflow:hidden;background:#fff3dc}
+body.game .top,body.game #hello,body.game #flakes,body.game #scene,body.game #rescard,body.game #group,body.game #ordercard,body.game #leaveb,body.game #hostcard h2{display:none}
+body.game #stage{position:fixed;inset:0 0 var(--strip) 0;border:0;border-image:none;filter:none;z-index:5;background:#51414f}body.game #stage::before{display:none}body.game #stagev,body.game #stageinfo,body.game #stage.scrme::after{border-radius:0}
+body.game .side{position:fixed;inset:auto 0 0 0;top:auto;height:var(--strip);z-index:6;display:grid;grid-template:auto auto/minmax(0,1fr) auto;align-content:center;gap:5px 8px;padding:4px 6px;background:#fff3dc;border-top:3px solid #8a5a38}
+body.game #vctrl{grid-area:1/2}body.game #rbar{grid-area:2/2}body.game .tiles{grid-area:1/1/3/2;min-width:0;height:calc(var(--strip) - 11px);display:flex;gap:4px;justify-content:center}body.game .tile{flex:1 1 0;min-width:0;max-width:calc(var(--strip)*1.7);height:100%;aspect-ratio:auto;border-width:2px;border-radius:10px;box-shadow:none}body.game .tile .av{width:auto;height:50%;font-size:18px}body.game .tile .nm{font-size:12px;left:3px;bottom:2px;padding:0 6px}
+body.game .side button{border:0;border-image:none;background:#f3dcb0;color:#4a2c17;border-radius:10px;min-height:0;height:clamp(25px,calc((var(--strip) - 36px)/2),38px);padding:0 9px;font-size:13px;line-height:1;white-space:nowrap}body.game .side #rnext,body.game .side #joinbtn{background:var(--berry);color:#fff}
+body.game #vctrl{margin:0;flex-wrap:nowrap;gap:5px;align-self:end}body.game #vctrl button{flex:1;padding:0 6px;font-size:12px}body.game #rbar{display:block}#rbar>div{display:flex;gap:5px}#rbar #rnext{flex:1}#rhint{display:block;font-size:12px;line-height:16px;font-weight:700;max-width:205px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7a6450}#rhint:empty{display:none}@media(max-height:560px){#rhint{display:none}}
+body.game .tile video{opacity:0}.tile canvas{position:absolute;inset:0;width:100%;height:100%};right:10px;bottom:calc(var(--strip) + 6px);margin:0;background:#fff3dc;border-radius:10px;padding:2px 10px}body.game #vmsg:empty{display:none}
+body.game #rmenu{display:none;position:fixed;right:8px;bottom:calc(var(--strip) + 8px);width:min(380px,calc(100vw - 16px));max-height:calc(100vh - var(--strip) - 20px);overflow:auto;z-index:20;background:#fff3dc;border:3px solid #8a5a38;border-radius:16px;padding:12px}body.game.menuon #rmenu{display:block}
+body.game #rmenu .card{border:0;border-image:none;filter:none;margin:0 0 12px;padding:0}body.game #rback{display:inline-block}body.game #toast{bottom:calc(var(--strip) + 14px)}
+@media(max-width:700px) and (orientation:portrait){body.game{--strip:226px}body.game .side{grid-template:auto auto/auto auto;align-content:space-between}body.game #vctrl{grid-area:2/1}body.game .tiles{grid-area:1/1/2/3;height:172px;display:grid;grid-template:1fr 1fr/repeat(4,1fr)}body.game .tile{max-width:none;height:auto;min-height:0}body.game .side button{height:36px}#rhint{display:none}}
+</style>
 </head>
 <body>
 <div id="scene" aria-hidden="true"><div class="blur"></div><div class="sky"></div></div>
@@ -159,8 +160,8 @@ body.recap #rmenu .card{border:0;border-image:none;filter:none;margin:0 0 12px;p
  <div class="left">
   <div id="stage"><video id="stagev" autoplay playsinline></video><div id="stageinfo"></div><div id="scrbar"><span id="scrname"></span><button type="button" id="scrfull">⛶ 全螢幕</button></div></div>
   <div id="votecard" class="card hidden"></div>
-  <div id="rmenu"><div id="hostcard" class="card host hidden"></div>
-  <div id="sharecard" class="card hidden"></div><a class="back" id="rback" href="./">← 回聖誕樹</a></div>
+  <div id="rmenu"><div id="sharecard" class="card hidden"></div>
+  <div id="hostcard" class="card host hidden"></div><a class="back" id="rback" href="./">← 回聖誕樹</a></div>
   <div id="rescard" class="card hidden"><h2>公布結果</h2><div id="results"></div><h3>計分排行</h3><div id="rank"></div></div>
   <div id="group" class="card hidden"><h2>📸 大合照</h2><p class="hint" id="gphint"></p>
    <div id="album"></div>
@@ -225,7 +226,7 @@ function start(){if(started)return;started=true;
 }
 
 /* ---------- 顯示 ---------- */
-const recap=()=>S.st.view==="recap"; /* 主持人切到年度回顧；開箱進度照留 */
+const game=()=>S.st.view==="game",recap=()=>game()||S.st.view==="recap"; /* recap＝大家輪流分享螢幕；game＝主持人的互動回顧。開箱進度照留 */
 const opener=()=>!recap()&&S.st.phase==="open"?S.st.order[S.st.cur]:undefined;
 const spotRev=()=>!recap()&&S.st.phase==="reveal"&&S.st.revealIdx>0?S.st.order[S.st.revealIdx-1]:undefined; /* 正在公布誰收到的禮物 */
 const spot=()=>opener()??spotRev();
@@ -241,12 +242,16 @@ function tilesInfo(){document.querySelectorAll(".tile").forEach(t=>{const i=+t.d
 /* 年度回顧互動頁：切過去才載入，切回來就收掉（主持人的頁數和分數會記住） */
 const RECAP_SRC=()=>"recap.html?embed";let rhint="";const rctl=()=>{const f=$("#rframe");return f&&f.contentWindow&&f.contentWindow.recapCtl};
 window.onRecapHint=t=>{rhint=t;const e=$("#rhint");if(e)e.textContent=t};
+/* 畫面上只要有 <video>，Chrome 會把整頁降到約 30fps。玩特別版時改把視訊畫到小畫布，遊戲才會順 */
+let mirT=null;function mirror(){if(game()&&!mirT)mirT=setInterval(mirrorDraw,80);else if(!game()&&mirT){clearInterval(mirT);mirT=null;document.querySelectorAll(".tile canvas").forEach(c=>c.remove())}}
+function mirrorDraw(){document.querySelectorAll(".tile").forEach(t=>{const v=t.querySelector("video"),ok=t.classList.contains("hasv")&&v.videoWidth>0;let c=t.querySelector("canvas");if(!c){if(!ok)return;c=document.createElement("canvas");v.after(c)}c.style.display=ok?"":"none";if(!ok)return;
+ const r=Math.min(2,devicePixelRatio||1),w=Math.round(t.clientWidth*r),h=Math.round(t.clientHeight*r),k=Math.max(w/v.videoWidth,h/v.videoHeight);if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}c.style.transform=v.style.transform;try{c.getContext("2d").drawImage(v,(v.videoWidth-w/k)/2,(v.videoHeight-h/k)/2,w/k,h/k,0,0,w,h)}catch(e){}})}
 window.onRecapTap=()=>document.body.classList.remove("menuon");
 document.addEventListener("click",e=>{const id=e.target.id;if(id==="rmore")document.body.classList.toggle("menuon");else if(id==="rfull"){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast("這個瀏覽器不能全螢幕"));else toast("這個瀏覽器不能全螢幕")}else if(!e.target.closest("#rmenu"))onRecapTap();try{rctl().wake()}catch(x){}});
-function recapFrame(){let f=$("#rframe");["#rprev","#rnext"].forEach(s=>$(s).classList.toggle("hidden",me!==0));if(!recap())onRecapTap();document.body.classList.toggle("recap",recap());$("#ttl").textContent=recap()?"🎬 年度回顧":"🎁 開箱室";
- if(recap()&&!f){f=document.createElement("iframe");f.id="rframe";f.title="年度回顧";f.allow="autoplay";f.src=RECAP_SRC();$("#stage").prepend(f)}
- else if(!recap()&&f){try{rctl().leave()}catch(e){}f.remove();onRecapHint("")}}
-document.addEventListener("keydown",e=>{if(me!==0||!recap()||e.repeat||!rctl()||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(e.key===" "&&e.target.tagName==="BUTTON")return;
+function recapFrame(){let f=$("#rframe");["#rprev","#rnext"].forEach(s=>$(s).classList.toggle("hidden",me!==0));if(!game())onRecapTap();document.body.classList.toggle("game",game());mirror();
+ if(game()&&!f){f=document.createElement("iframe");f.id="rframe";f.title="年度回顧";f.allow="autoplay";f.src=RECAP_SRC();$("#stage").prepend(f)}
+ else if(!game()&&f){try{rctl().leave()}catch(e){}f.remove();onRecapHint("")}}
+document.addEventListener("keydown",e=>{if(me!==0||!game()||e.repeat||!rctl()||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(e.key===" "&&e.target.tagName==="BUTTON")return;
  if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();rctl().next()}else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();rctl().prev()}});
 document.addEventListener("change",e=>{if(e.target.id!=="rfile")return;const c=rctl();if(c)c.load([...e.target.files]);e.target.value=""});
 function renderAll(){if(me===null)return;recapFrame();
@@ -254,7 +259,7 @@ function renderAll(){if(me===null)return;recapFrame();
  stageInfo();renderOrder();renderVote();renderHost();renderRes();renderGal();
  document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("cur",spot()===t.dataset.s));party()}
 function stageInfo(){const s=S.st,el=$("#stageinfo");let h="";
- if(recap()){el.dataset.k="";el.innerHTML=`<div class="big">🎬 年度回顧</div><div class="sm">載入中……</div>`;return}
+ if(recap()){el.dataset.k="";el.innerHTML=`<div class="big">${game()?"⭐ 年度回顧特別版":"🎬 年度回顧時間"}</div><div class="sm">${game()?"載入中……":"想分享的人，按「分享我的螢幕」"}</div>`;return}
  if(s.phase==="spin"){const key="s"+s.spin;if(el.dataset.k===key)return;el.dataset.k=key;el.innerHTML=wheelHtml();runWheel();return}
  if(spotRev()===undefined)el.dataset.k="";
  if(s.phase==="lobby")h=`<div class="big">🎄 歡迎來到開箱室</div><div class="sm">等大家到齊，主持人會用轉盤抽出開箱順序</div>`;
@@ -272,8 +277,8 @@ function renderVote(){const s=S.st,c=$("#votecard");if(recap()||s.phase!=="open"
  else{const mine=S.votes[o+"_"+me],my=+o===me;h=`<h3>${my?"輪到你拆禮物 🎁 猜猜是誰送你的？":nick(o)+"的禮物是誰送的？"}</h3><div class="picks">`+NAMES.map((_,i)=>i===+o||i===me?`<button class="pick" disabled>${nick(i)}<br><small>${i===me?"自己":"正在拆"}</small></button>`:`<button class="pick ${mine===String(i)?"on":""}" data-pick="${i}">${nick(i)}</button>`).join("")+`</div><p class="hint">${mine!==undefined?`已選：${nick(mine)}（主持人按下一位前都可以改）`:"點一個你猜的人"}。每一輪都可以猜同一個人。${my?"禮物先留在手邊，最後要一起拍大合照。":""}</p>`}
  c.innerHTML=h;c.classList.remove("hidden")}
 function renderHost(){const c=$("#hostcard");if(me!==0){c.classList.add("hidden");return}const s=S.st;let h="<h2>主持人控制</h2>";
- h+=`<div class="sw" role="group" aria-label="切換大家的畫面"><button id="vbox" aria-pressed="${!recap()}">🎁 開箱</button><button id="vrecap" aria-pressed="${recap()}" ${s.phase==="spin"?"disabled":""}>🎬 年度回顧</button></div>`;
- if(recap())h+=`<div class="ctrl"><button class="alt" id="rzero">從頭</button><button class="alt" id="rload">載入內容和照片</button><input type="file" id="rfile" multiple accept=".json,image/*" class="hidden"></div>`;else{
+ h+=`<div class="sw" role="group" aria-label="切換大家的畫面"><button id="vbox" aria-pressed="${!recap()}">🎁 開箱</button><button id="vrecap" aria-pressed="${recap()&&!game()}" ${s.phase==="spin"?"disabled":""}>🎬 年度回顧</button><button id="vgame" aria-pressed="${game()}" ${s.phase==="spin"?"disabled":""}>⭐ 我的特別版</button></div>`;
+ if(recap()&&!game())h+=`<p class="hint">大家輪流分享自己的回顧。輪到你時，按「⭐ 我的特別版」；按「🎁 開箱」就會${s.phase==="lobby"?"到開箱畫面":"接著剛才的開箱進度"}。</p>`;else if(game())h+=`<div class="ctrl"><button class="alt" id="rzero">從頭</button><button class="alt" id="rload">載入內容和照片</button><input type="file" id="rfile" multiple accept=".json,image/*" class="hidden"></div>`;else{
  if(s.phase==="lobby"){h+=`<p class="hint">勾選今天有到的人，抽順序：</p><div class="chk">`+NAMES.map((_,i)=>`<label><input type="checkbox" data-chk="${i}" ${S.pick[i]?"checked":""}> ${nick(i)}${online(i)?" 🟢":""}</label>`).join("")+`</div><div class="ctrl"><button id="hstart">🎡 開始開箱（轉第一位）</button></div>`}
  else if(s.phase==="spin")h+=`<p class="hint">轉盤轉動中…轉完會自動開始這位的開箱</p><div class="ctrl"><button class="alt" id="hskip">直接揭曉</button></div>`
  else if(s.phase==="open"){const o=s.order[s.cur],n=Object.keys(S.votes).filter(k=>k.startsWith(o+"_")).length,last=s.order.length>=s.all.length;h+=`<p class="hint">這份已有 ${n} 人投票</p><div class="ctrl"><button id="hnext">${last?"全部開完":"🎡 轉盤抽下一位"}</button></div>`}
@@ -352,8 +357,8 @@ function runWheel(){const s=S.st,left=s.all.filter(x=>!s.order.includes(x)),n=le
  g.style.transition="transform 4.6s cubic-bezier(.13,.62,.12,1)";g.style.transform=`rotate(${ang}deg)`;
  setTimeout(()=>{const m=$("#wheelmsg");if(m&&S.st.phase==="spin"){m.textContent="🎉 輪到 "+nick(s.pend)+"！";m.className="sm win"}},4700)}
 document.addEventListener("click",async e=>{const id=e.target.id,s=S.st;if(!id||me!==0)return;
- if(id==="vrecap"){if(!recap()&&s.phase!=="spin")setSt({...s,view:"recap"})}
- else if(id==="vbox"){if(!recap())return;const sh=sharing();if(sh&&!confirm(S.nick[sh.i]+" 還在分享，確定切回開箱？"))return;setSt({...S.st,view:"unbox"})}
+ const to={vbox:"unbox",vrecap:"recap",vgame:"game"}[id];
+ if(to){if(s.phase==="spin"||to===(game()?"game":recap()?"recap":"unbox"))return;const sh=sharing();if(sh&&!confirm(S.nick[sh.i]+" 還在分享，確定要切換？"))return;setSt({...S.st,view:to})}
  else if(id==="rnext"||id==="rprev"||id==="rzero"){const c=rctl();if(!c)return toast("回顧還在載入，等一下");c[id.slice(1)]()}
  else if(id==="rload")$("#rfile").click()
  else if(id==="hstart"){const all=S.pick.map((v,i)=>v?String(i):null).filter(Boolean);if(all.length<2)return toast("至少要 2 個人");spinNext(all,[])}
@@ -406,15 +411,15 @@ function refreshVideo(){if(!room)return;let changed=false;
   if(i===me)v.style.transform="scaleX(-1)"});
  updateStage();vstate();renderGal();if(me===0&&S.st.phase==="lobby")renderHost()}
 /* 螢幕分享：只在年度回顧畫面開放 */
-const shareOK=recap;
+const shareOK=()=>recap()&&!game();
 function sharing(){if(!room||!shareOK())return null;for(let i=0;i<8;i++){const p=partOf(i),pub=p&&p.getTrackPublication(LK().Track.Source.ScreenShare);if(pub&&pub.track&&!pub.isMuted)return{i,track:pub.track}}return null}
 let shareBusy=false;
-function renderShare(){const c=$("#sharecard");c.classList.toggle("hidden",!shareOK());if(!shareOK())return;const sh=sharing(),can=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);let h=`<h2>🖥️ 換你分享螢幕</h2>`;
+function renderShare(){const c=$("#sharecard");c.classList.toggle("hidden",!shareOK());if(!shareOK())return;const sh=sharing(),can=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);let h=`<h2>🎬 年度回顧分享</h2>`;
  if(sh&&sh.i===me)h+=`<p class="hint">大家正在看你的螢幕。</p><div class="ctrl"><button id="shstop">停止分享</button></div>`;
  else if(sh)h+=`<p class="hint">${nick(sh.i)}正在分享，結束後就可以換下一位。</p>`;
  else if(!room)h+=`<p class="hint">先按「進入視訊」，才能看到大家的分享，或分享自己的。</p>`;
  else if(!can)h+=`<p class="hint">手機可以看大家的分享。想分享自己的，請改用電腦開。</p>`;
- else h+=`<p class="hint">也想分享自己的回顧？按下面的按鈕，大家的畫面會換成你的螢幕。有聲音的話，請用電腦版 Chrome 或 Edge 選「分頁」，並打開「同時分享分頁音訊」。</p><div class="ctrl"><button id="shgo">分享我的螢幕</button></div>`;
+ else h+=`<p class="hint">想分享年度回顧的人，按下面的按鈕。有聲音的話，請用電腦版 Chrome 或 Edge 選「分頁」，並打開「同時分享分頁音訊」。</p><div class="ctrl"><button id="shgo">分享我的螢幕</button></div>`;
  if(c.dataset.h!==h){c.innerHTML=h;c.dataset.h=h}}
 document.addEventListener("click",async e=>{const id=e.target.id;
  if(id==="shgo"){if(shareBusy||!room)return;if(sharing())return toast("已經有人在分享了");shareBusy=true;
@@ -425,7 +430,9 @@ document.addEventListener("click",async e=>{const id=e.target.id;
 const stopShare=()=>room.localParticipant.setScreenShareEnabled(false);
 /* 切回開箱時，還在分享的人自動停止 */
 function shareGuard(){if(room&&!shareOK()&&room.localParticipant.isScreenShareEnabled)stopShare().catch(e=>console.warn(e))}
-function updateStage(){shareGuard();renderShare();const sh=sharing(),mine=!!sh&&sh.i===me,o=spot(),v=$("#stagev"),tr=sh?(mine?null:sh.track):o!==undefined&&room?camTrack(partOf(o)):null;
+/* 玩特別版時，小視訊格降到每秒 12 格，把效能留給遊戲 */
+function vfps(){if(!room||!room.remoteParticipants)return;room.remoteParticipants.forEach(p=>{const u=p.getTrackPublication(LK().Track.Source.Camera);if(u&&u.setVideoFPS)try{u.setVideoFPS(game()?12:30)}catch(e){}})}
+function updateStage(){shareGuard();vfps();renderShare();const sh=sharing(),mine=!!sh&&sh.i===me,o=spot(),v=$("#stagev"),tr=sh?(mine?null:sh.track):o!==undefined&&room?camTrack(partOf(o)):null;
  $("#stage").classList.toggle("scr",!!sh&&!mine);$("#stage").classList.toggle("scrme",mine);if(sh)$("#scrname").textContent=S.nick[sh.i]+" 的分享";
  if(tr){if(v._tr!==tr){v._tr&&v._tr.detach(v);tr.attach(v);v._tr=tr}v.style.transform=!sh&&+o===me?"scaleX(-1)":"";$("#stage").classList.add("hasv")}
  else{if(v._tr){v._tr.detach(v);v._tr=null}$("#stage").classList.remove("hasv")}}
