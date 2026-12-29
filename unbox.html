@@ -198,9 +198,8 @@ function rightNames(o){const g=S.revs[o];if(g===undefined)return"";const r=[];fo
 function renderOrder(){const s=S.st,o=s.order,left=(s.all||[]).filter(x=>!o.includes(x));$("#order").innerHTML=o.length||s.phase==="spin"?'<ol class="ord">'+o.map((x,k)=>{const now=s.phase==="open"&&k===s.cur,done=(s.phase==="open"&&k<s.cur)||s.phase==="spin"||["between","reveal","done"].includes(s.phase);return`<li class="${now?"now":done?"done":""}">${k+1}. ${nick(x)}${now?" ▶":done?" ✓":""}</li>`}).join("")+(s.phase==="spin"?`<li class="now">${o.length+1}. 轉盤中…</li>`:"")+"</ol>"+(left.length&&["open","spin"].includes(s.phase)?`<p class="hint">還沒抽到：${left.map(nick).join("、")}</p>`:""):'<p class="hint">還沒抽順序</p>'}
 function renderVote(){const s=S.st,c=$("#votecard");if(s.phase!=="open"){c.classList.add("hidden");return}
  const o=s.order[s.cur];let h;
- if(+o===me)h=`<h3>輪到你拆禮物 🎁</h3><p class="hint">大家正在猜是誰送的。禮物先留在手邊，最後要一起拍大合照。</p>`;
- else if(S.myTo===o)h=`<h3>${nick(o)}正在拆你送的禮物 🤫</h3><p class="hint">保密～這一輪你不用猜。</p>`;
- else{const mine=S.votes[o+"_"+me];h=`<h3>${nick(o)}的禮物是誰送的？</h3><div class="picks">`+NAMES.map((_,i)=>i).filter(i=>i!==+o&&i!==me).map(i=>`<button class="pick ${mine===String(i)?"on":""}" data-pick="${i}">${nick(i)}</button>`).join("")+`</div><p class="hint">${mine!==undefined?`已選：${nick(mine)}（主持人按下一位前都可以改）`:"點一個你猜的人"}</p>`}
+ if(S.myTo===o)h=`<h3>${nick(o)}正在拆你送的禮物 🤫</h3><p class="hint">保密～這一輪你不用猜。</p>`;
+ else{const mine=S.votes[o+"_"+me],my=+o===me;h=`<h3>${my?"輪到你拆禮物 🎁 猜猜是誰送你的？":nick(o)+"的禮物是誰送的？"}</h3><div class="picks">`+NAMES.map((_,i)=>i===+o||i===me?`<button class="pick" disabled>${nick(i)}<br><small>${i===me?"自己":"正在拆"}</small></button>`:`<button class="pick ${mine===String(i)?"on":""}" data-pick="${i}">${nick(i)}</button>`).join("")+`</div><p class="hint">${mine!==undefined?`已選：${nick(mine)}（主持人按下一位前都可以改）`:"點一個你猜的人"}。每一輪都可以猜同一個人。${my?"禮物先留在手邊，最後要一起拍大合照。":""}</p>`}
  c.innerHTML=h;c.classList.remove("hidden")}
 function renderHost(){const c=$("#hostcard");if(me!==0){c.classList.add("hidden");return}const s=S.st;let h="<h2>主持人控制</h2>";
  if(s.phase==="lobby"){h+=`<p class="hint">勾選今天有到的人，抽順序：</p><div class="chk">`+NAMES.map((_,i)=>`<label><input type="checkbox" data-chk="${i}" ${S.pick[i]?"checked":""}> ${nick(i)}${online(i)?" 🟢":""}</label>`).join("")+`</div><div class="ctrl"><button id="hstart">🎡 開始開箱（轉第一位）</button></div>`}
