@@ -102,6 +102,25 @@ ol.ord li{background:#fff8ea;border:1px solid #e6cfa4}
 #cam video{max-width:94vw;max-height:66vh;border-radius:16px;border:5px solid #fff8ea;transform:scaleX(-1);background:#000;aspect-ratio:2.1;object-fit:cover;width:min(94vw,900px)}#cam.tall video{aspect-ratio:1;width:min(80vw,60vh)}
 #cnt{font-size:84px;font-weight:800;line-height:1;color:#ffe27a}
 #cam.flash{background:#fff}
+/* 公布答案：對話框、皇冠、彩帶 */
+#stage.rv #stageinfo,#stage.rv.hasv #stageinfo{inset:0;background:none;align-items:center;justify-content:flex-end;text-align:center;padding:10px 12px 14px;overflow:hidden}
+#stage.rv:not(.hasv) #stageinfo{background:linear-gradient(#324a42,#26362f);justify-content:center;gap:18px}
+.bigav{display:none;width:min(26%,130px);aspect-ratio:1;border-radius:50%;background:#7a9a8e center/cover;border:5px solid #fff8ea;align-items:center;justify-content:center;font-size:44px;font-weight:800}
+#stage.rv:not(.hasv) .bigav{display:flex}
+.bub{position:relative;max-width:94%;background:#fff8ea;color:#4a3222;border:4px solid #8a5a38;border-radius:26px 30px 24px 32px;padding:8px 20px 10px;box-shadow:0 5px 0 #8a5a3866;animation:pop .5s}
+.bub::before,.bub::after{content:"";position:absolute;left:50%;border:solid transparent;transform:translateX(-50%)}
+.bub::before{top:-22px;border-width:0 15px 20px;border-bottom-color:#8a5a38}.bub::after{top:-14px;border-width:0 11px 15px;border-bottom-color:#fff8ea}
+.bub .big{font-size:clamp(17px,2.7vw,27px)!important;line-height:1.35}.bub .big b{color:#b9503c}.bub .sm{font-size:clamp(13px,1.6vw,16px)!important;color:#7a6450;opacity:1!important}
+.crown{position:absolute;top:0;left:50%;width:23%;max-width:48px;transform:translateX(-50%) rotate(-7deg);z-index:3;filter:drop-shadow(0 2px 2px #0006);animation:crown .7s cubic-bezier(.3,1.6,.5,1) backwards}
+#stage>.crown{width:16%;max-width:110px;top:6px}
+@keyframes crown{0%{transform:translate(-50%,-160%) rotate(25deg)}}
+.conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;border-radius:inherit}
+.conf i{position:absolute;top:-14px;width:7px;height:13px;border-radius:2px;animation:conf linear 3 both}.conf i:nth-child(3n){height:20px;width:5px;border-radius:6px}.conf i:nth-child(4n){width:8px;height:8px;border-radius:50%}
+@keyframes conf{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+.tile.win{border-color:#ffd24d;box-shadow:0 0 14px #ffd24d;opacity:1!important}
+@media (prefers-reduced-motion:reduce){.conf{display:none}.crown,.bub{animation:none}}
+/* 手機：視訊格排在大畫面正下方，才看得到皇冠 */
+@media(max-width:899px){.left,.side{display:contents}.left>*,.side>*{order:3;min-width:0}#stage,#votecard{order:0}#tiles,#vctrl,#vmsg{order:1}#hostcard{order:2}.main{gap:8px}#stage.rv::before{padding-top:calc(56.25% + 74px)}#stage.rv #stagev{height:calc(100% - 74px)}#stage.rv #stageinfo,#stage.rv.hasv #stageinfo{padding:6px 2px 4px}.bub{padding:5px 12px 7px;border-width:3px}.bub .big{font-size:16px!important}.bub .sm{font-size:12px!important;line-height:1.4}#stage>.crown{width:14%;top:2px}.tile .nm{font-size:10px;padding:0 5px}}
 </style>
 </head>
 <body>
@@ -183,21 +202,30 @@ function start(){if(started)return;started=true;
 
 /* ---------- 顯示 ---------- */
 const opener=()=>S.st.phase==="open"?S.st.order[S.st.cur]:undefined;
+const spotRev=()=>S.st.phase==="reveal"&&S.st.revealIdx>0?S.st.order[S.st.revealIdx-1]:undefined; /* 正在公布誰收到的禮物 */
+const spot=()=>opener()??spotRev();
+const CROWN='<svg class="crown" viewBox="0 0 64 46" aria-hidden="true"><path d="M6 38L3 12Q3 8 7 10L20 21L29 5Q32 1 35 5L44 21L57 10Q61 8 61 12L58 38Q32 45 6 38Z" fill="#ffd24d" stroke="#8a5a38" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="29" r="4.5" fill="#d9674f"/><circle cx="17" cy="30" r="3.2" fill="#7fb069"/><circle cx="47" cy="30" r="3.2" fill="#6c8ed9"/></svg>';
+const confetti=n=>{let h="";for(let i=0;i<n;i++)h+=`<i style="left:${Math.random()*100}%;background:${["#e04b4b","#ffd24d","#7fb069","#6c8ed9","#f7a8c4","#fff8ea"][i%6]};--dx:${Math.random()*80-40}px;--dy:${n>40?620:260}px;--r:${Math.random()*1400-700}deg;animation-duration:${1.8+Math.random()*1.8}s;animation-delay:${Math.random()*.9}s"></i>`;return`<div class="conf">${h}</div>`};
+let partyKey="";
+function party(){const s=S.st,o=spotRev();let w=[];if(o!==undefined&&S.revs[o]!==undefined){for(let v=0;v<8;v++)if(S.votes[o+"_"+v]===S.revs[o])w.push(v)}else if(s.phase==="done"){const sc=scores(),mx=Math.max(...sc);if(mx>0)sc.forEach((v,i)=>v===mx&&w.push(i))}
+ $("#stage").classList.toggle("rv",o!==undefined);const key=w.length?s.phase+s.revealIdx+"|"+w:"";if(key===partyKey)return;partyKey=key;
+ document.querySelectorAll(".crown,.conf").forEach(e=>e.remove());document.querySelectorAll(".tile").forEach(t=>{const on=w.includes(+t.dataset.s);t.classList.toggle("win",on);if(on)t.insertAdjacentHTML("beforeend",CROWN+confetti(26))});
+ if(o!==undefined&&w.includes(+o))$("#stage").insertAdjacentHTML("beforeend",CROWN+confetti(60))}
 function scores(){const sc=Array(8).fill(0);for(const o in S.revs){for(let v=0;v<8;v++)if(S.votes[o+"_"+v]===S.revs[o])sc[v]++}return sc}
 function tilesInfo(){document.querySelectorAll(".tile").forEach(t=>{const i=+t.dataset.s;t.querySelector(".nm").textContent=S.nick[i]+(i===me?"（我）":"");const a=t.querySelector(".av");a.style.backgroundImage=S.photo[i]?`url(${S.photo[i]})`:"";a.textContent=S.photo[i]?"":[...S.nick[i]][0]})}
 function renderAll(){if(me===null)return;
  $("#hello").textContent=`嗨，${S.nick[me]}${me===0?"（主持人）":""}`;
  stageInfo();renderOrder();renderVote();renderHost();renderRes();renderGal();
- document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("cur",opener()===t.dataset.s))}
+ document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("cur",spot()===t.dataset.s));party()}
 function stageInfo(){const s=S.st,el=$("#stageinfo");let h="";
  if(s.phase==="spin"){const key="s"+s.spin;if(el.dataset.k===key)return;el.dataset.k=key;el.innerHTML=wheelHtml();runWheel();return}
- el.dataset.k="";
+ if(spotRev()===undefined)el.dataset.k="";
  if(s.phase==="lobby")h=`<div class="big">🎄 歡迎來到開箱室</div><div class="sm">等大家到齊，主持人會用轉盤抽出開箱順序</div>`;
  else if(s.phase==="open"){const o=s.order[s.cur];h=`<div class="big">現在開箱：${nick(o)}${+o===me?"（你）":""}</div><div class="sm">第 ${s.cur+1} / ${s.all.length||s.order.length} 位 ・ 猜猜誰送的</div>`}
  else if(s.phase==="between")h=`<div class="big">🎉 全部開完了</div><div class="sm">等主持人一個一個公布答案</div>`;
  else if(s.phase==="reveal"||s.phase==="done"){
   if(s.phase==="done"){const sc=scores(),mx=Math.max(...sc),w=sc.map((v,i)=>v===mx?nick(i):null).filter(Boolean);h=`<div class="big">🏆 猜最準：${w.join("、")}</div><div class="sm">猜中 ${mx} 份 ・ 謝謝大家，聖誕快樂！</div>`}
-  else{const k=s.revealIdx-1;if(k<0)h=`<div class="big">準備公布答案</div>`;else{const o=s.order[k],g=S.revs[o];h=`<div class="big">${nick(o)} 的禮物是 ${g===undefined?"……":nick(g)} 送的 🎁</div><div class="sm">${rightNames(o)}</div>`}}}
+  else{const k=s.revealIdx-1;if(k<0)h=`<div class="big">準備公布答案</div>`;else{const o=s.order[k],g=S.revs[o],p=S.photo[+o],hk="r"+k+"|"+o+"|"+g+"|"+rightNames(o)+nick(o)+p.length;if(el.dataset.k===hk)return;el.innerHTML=`<div class="bigav"${p?` style="background-image:url(${p})"`:""}>${p?"":esc([...S.nick[+o]][0]||"")}</div><div class="bub"><div class="big"><b>${nick(o)}</b> 的禮物是 <b>${g===undefined?"……":nick(g)}</b> 送的 🎁</div><div class="sm">${rightNames(o)}</div></div>`;el.dataset.k=hk;return}}}
  el.innerHTML=h}
 function rightNames(o){const g=S.revs[o];if(g===undefined)return"";const r=[];for(let v=0;v<8;v++)if(S.votes[o+"_"+v]===g)r.push(nick(v));return r.length?`猜中：${r.join("、")}`:"沒有人猜中！"}
 function renderOrder(){const s=S.st,o=s.order,left=(s.all||[]).filter(x=>!o.includes(x));$("#order").innerHTML=o.length||s.phase==="spin"?'<ol class="ord">'+o.map((x,k)=>{const now=s.phase==="open"&&k===s.cur,done=(s.phase==="open"&&k<s.cur)||s.phase==="spin"||["between","reveal","done"].includes(s.phase);return`<li class="${now?"now":done?"done":""}">${k+1}. ${nick(x)}${now?" ▶":done?" ✓":""}</li>`}).join("")+(s.phase==="spin"?`<li class="now">${o.length+1}. 轉盤中…</li>`:"")+"</ol>"+(left.length&&["open","spin"].includes(s.phase)?`<p class="hint">還沒抽到：${left.map(nick).join("、")}</p>`:""):'<p class="hint">還沒抽順序</p>'}
@@ -211,7 +239,7 @@ function renderHost(){const c=$("#hostcard");if(me!==0){c.classList.add("hidden"
  else if(s.phase==="spin")h+=`<p class="hint">轉盤轉動中…轉完會自動開始這位的開箱</p><div class="ctrl"><button class="alt" id="hskip">直接揭曉</button></div>`
  else if(s.phase==="open"){const o=s.order[s.cur],n=Object.keys(S.votes).filter(k=>k.startsWith(o+"_")).length,last=s.order.length>=s.all.length;h+=`<p class="hint">這份已有 ${n} 人投票</p><div class="ctrl"><button id="hnext">${last?"全部開完":"🎡 轉盤抽下一位"}</button></div>`}
  else if(s.phase==="between")h+=`<p class="hint">建議先拍大合照，再公布答案</p><div class="ctrl"><button id="hshot">${s.shot?"📸 再拍一張（倒數 5 秒）":"📸 大合照（倒數 5 秒）"}</button><button id="hrev">開始公布答案</button></div>`;
- else if(s.phase==="reveal")h+=`<p class="hint">已公布 ${s.revealIdx} / ${s.order.length}</p><div class="ctrl"><button id="hrevnext">公布下一位</button><button id="hshot">${s.shot?"📸 再拍一張（倒數 5 秒）":"📸 大合照（倒數 5 秒）"}</button></div>`;
+ else if(s.phase==="reveal")h+=`<p class="hint">已公布 ${s.revealIdx} / ${s.order.length}</p><div class="ctrl">${s.revealIdx>=s.order.length?`<button id="hdone">🏆 公布排行</button>`:`<button id="hrevnext">公布下一位</button>`}<button id="hshot">${s.shot?"📸 再拍一張（倒數 5 秒）":"📸 大合照（倒數 5 秒）"}</button></div>`;
  else h+=`<p class="hint">整場結束，辛苦了！</p><div class="ctrl"><button id="hshot">${s.shot?"📸 再拍一張（倒數 5 秒）":"📸 大合照（倒數 5 秒）"}</button></div>`;
  h+=`<div class="ctrl" style="margin-top:12px"><button class="alt" id="hreset">重置整場</button></div>`;
  if(c.dataset.h!==h){c.innerHTML=h;c.dataset.h=h}c.classList.remove("hidden")}
@@ -289,6 +317,7 @@ document.addEventListener("click",async e=>{const id=e.target.id,s=S.st;if(!id||
  else if(id==="hskip")spinOpen()
  else if(id==="hnext"){if(s.order.length>=s.all.length)setSt({phase:"between",all:s.all,order:s.order,cur:s.cur});else spinNext(s.all,s.order)}
  else if(id==="hrev"){e.target.disabled=true;if(await loadAsg())setSt({phase:"reveal",all:s.all,order:s.order,cur:s.cur,revealIdx:0,shot:s.shot||""});else e.target.disabled=false}
+ else if(id==="hdone")setSt({...s,phase:"done"})
  else if(id==="hrevnext"){e.target.disabled=true;await revealNext()}
  else if(id==="hshot"){if(Date.now()<shotLock)return toast("上一張還在拍，等幾秒再按");shotLock=Date.now()+10000;setSt({...s,shot:String(Date.now())})}
  else if(id==="hreset"){if(!confirm("確定重置整場？投票、公布結果和合照都會清掉。"))return;clearShots();
@@ -303,7 +332,7 @@ async function revealNext(){const s=S.st,k=s.revealIdx,o=s.order[k];let g=null;
  if(!ASG&&!await loadAsg()){renderHost();return}
  const gs=ASG.map((t,i)=>t===o?String(i):null).filter(x=>x!==null);if(gs.length===1)g=gs[0];
  if(g===null||g===o){renderHost();return toast("核對不到這份禮物的送禮人，先別公布")}
- const b=db.batch(),last=k+1>=s.order.length;b.set(db.doc("unbox/rev_"+o),{giver:g});b.set(db.doc("unbox/state"),{phase:last?"done":"reveal",all:s.all,order:s.order,cur:s.cur,revealIdx:k+1,shot:s.shot||""});b.commit().catch(e=>{renderHost();fail(e)})}
+ const b=db.batch();b.set(db.doc("unbox/rev_"+o),{giver:g});b.set(db.doc("unbox/state"),{phase:"reveal",all:s.all,order:s.order,cur:s.cur,revealIdx:k+1,shot:s.shot||""});b.commit().catch(e=>{renderHost();fail(e)})}
 
 /* 大合照：每個人拍自己，各自的畫面再拼成一張 */
 const clearShots=()=>Promise.all(Object.keys(S.gp).map(k=>{const b=db.batch();b.delete(db.doc("ubphotos/"+k));return b.commit().catch(e=>console.warn(e))}));
@@ -333,7 +362,7 @@ function refreshVideo(){if(!room)return;let changed=false;
   t.classList.toggle("on",!!p);t.classList.toggle("talk",!!(p&&p.isSpeaking));t.classList.toggle("muted",!!p&&(!m||m.isMuted));
   if(i===me)v.style.transform="scaleX(-1)"});
  updateStage();vstate();renderGal();if(me===0&&S.st.phase==="lobby")renderHost()}
-function updateStage(){const o=opener(),v=$("#stagev"),tr=o!==undefined&&room?camTrack(partOf(o)):null;
+function updateStage(){const o=spot(),v=$("#stagev"),tr=o!==undefined&&room?camTrack(partOf(o)):null;
  if(tr){if(v._tr!==tr){v._tr&&v._tr.detach(v);tr.attach(v);v._tr=tr}v.style.transform=+o===me?"scaleX(-1)":"";$("#stage").classList.add("hasv")}
  else{if(v._tr){v._tr.detach(v);v._tr=null}$("#stage").classList.remove("hasv")}}
 function vstate(){const on=!!room;$("#joinbtn").classList.toggle("hidden",on);$("#joinaudio").classList.toggle("hidden",on);["#camb","#micb","#leaveb"].forEach(s=>$(s).classList.toggle("hidden",!on));
