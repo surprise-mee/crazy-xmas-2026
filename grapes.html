@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>跨年十二顆葡萄</title>
+<meta name="claude:search" content="跨年倒數計時器：午夜 12 點一到，用 36 秒帶你吃完 12 顆綠葡萄，每 3 秒一顆、一聲鐘響、一個願望。可以先寫好 12 個願望、試跑一次、微調時間。溫馨可愛的手繪繪本風，暖奶油色底，主圖是 12 顆葡萄小角色擠在桌底下的秘密基地。New Year's Eve twelve grapes countdown timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Huninn&family=LXGW+WenKai+TC:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffe9b8;--card:#fff8e6;--ink:#54291a;--soft:#85523a;--berry:#bf3340;--leaf:#4f7420;--line:#e2b878}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:500 17px/1.6 "Huninn","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+.wrap{max-width:1160px;margin:auto;padding:0 max(16px,4vw)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);align-items:center;padding-block:clamp(16px,3vw,36px)}
+#pic{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:32px;box-shadow:0 0 0 8px var(--card),0 14px 30px #a5602c55}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.15;font-weight:500;margin:0 0 8px;text-wrap:balance}
+h2{font-size:30px;line-height:1.2;font-weight:500;margin:0}
+p{margin:0}
+.num{font-family:Fredoka,"Huninn",sans-serif;font-variant-numeric:tabular-nums;font-weight:600}
+#count{font-size:clamp(56px,9.4vw,108px);line-height:1.1;color:var(--berry);white-space:nowrap}
+#sync{color:var(--soft);margin:4px 0 18px;font-size:16px}
+#sync b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:500 17px/1.2 "Huninn","Microsoft JhengHei",sans-serif;min-height:48px;padding:10px 20px;border-radius:24px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--berry)}
+button.main{background:var(--berry);border-color:var(--berry);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
+details{margin-top:12px}
+summary{cursor:pointer;padding:10px 0;color:var(--soft)}
+details p{color:var(--soft);margin-bottom:10px;max-width:34em}
+.wishes{background:var(--card);padding-block:40px 52px}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:20px}
+.head p{color:var(--soft)}
+#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+#list li{display:flex;gap:12px;align-items:center}
+.pip{flex:none;width:58px;height:58px;display:grid;place-items:center;padding-top:15px;line-height:1;background:url(grapes-small.webp) center/contain no-repeat;color:#33500f;font-size:19px}
+input{flex:1;width:100%;height:48px;background:none;border:0;border-bottom:2px dashed var(--line);border-radius:0;color:var(--ink);font:700 21px "LXGW WenKai TC","Huninn",serif}
+input:focus{outline:0;border-bottom:2px solid var(--berry)}
+.tips{padding-block:32px 48px;color:var(--soft)}
+.tips b{color:var(--ink)}
+#show{position:fixed;inset:0;z-index:9;background:radial-gradient(circle at 50% 38%,#fff6d8,#ffdf9c 75%);display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:auto}
+#show[hidden]{display:none}
+#mid{display:grid;place-content:center;justify-items:center;text-align:center;gap:clamp(8px,2vh,20px);padding:16px}
+#ball{position:relative;width:min(76vw,46vh);aspect-ratio:1}
+#ball img{width:100%;height:100%;display:block}
+#big{position:absolute;inset:32% 0 9%;display:grid;place-items:center;color:#33500f;font-size:min(33vw,20vh);line-height:1}
+#bar{width:min(70vw,420px);height:14px;border-radius:7px;background:#fff8e6;box-shadow:0 0 0 2px var(--line);overflow:hidden}
+#ring{height:100%;width:100%;background:var(--berry);border-radius:7px}
+#say{font-size:clamp(18px,2.6vw,24px);color:var(--soft)}
+#wish{font:700 clamp(36px,7vw,80px)/1.2 "LXGW WenKai TC","Huninn",serif;max-width:13em;overflow-wrap:anywhere;text-wrap:balance}
+#dots{display:flex;justify-content:center;gap:clamp(1px,.6vw,8px)}
+#dots i{width:clamp(25px,5vw,44px);aspect-ratio:1;background:url(grapes-small.webp) center/contain no-repeat}
+#dots i.ate{opacity:.22}
+#dots i.on{transform:translateY(-7px) scale(1.2)}
+#party{width:min(40vh,70vw);height:min(24vh,42vw);object-fit:cover;object-position:50% 58%;border-radius:24px;box-shadow:0 0 0 6px var(--card)}
+.foot{display:flex;justify-content:center;padding:8px 16px 20px}
+#end{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 36px;text-align:left;font:700 clamp(18px,2.4vw,25px)/1.3 "LXGW WenKai TC","Huninn",serif}
+#end li{display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+#end .pip{width:44px;height:44px;font-size:15px;padding-top:11px}
+#show.ten #dots,#show.done #dots,#show.done #ball,#show.done #bar,#show:not(.done) #end,#show:not(.done) #party{display:none}
+#show.done #wish{font-size:clamp(34px,5.4vw,60px)}
+#show.eat #ball{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.82) rotate(-5deg)}}
+@media(max-width:640px){
+ .hero{grid-template-columns:minmax(0,1fr)}.hero>div{order:-1}#count{font-size:21vw}
+ #list{grid-template-columns:minmax(0,1fr)}#end{gap:4px 12px;font-size:17px}#end .pip{width:36px;height:36px;font-size:13px;padding-top:9px}
+}
+@media(prefers-reduced-motion:reduce){#show.eat #ball{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="wrap hero">
+  <img id="pic" src="grapes-hero.jpg" width="1100" height="1100" alt="">
+  <div>
+    <h1>跨年十二顆葡萄</h1>
+    <p id="lead">距離午夜 12 點還有</p>
+    <div id="count" class="num">--:--:--</div>
+    <p id="sync">正在對時…</p>
+    <div class="row">
+      <button id="try" class="main">試跑一次</button>
+      <button id="snd">開啟鐘聲</button>
+    </div>
+    <details>
+      <summary>時間對不上？手動微調</summary>
+      <p>跟你信任的倒數（電視、101 直播）比一下。直播通常會延遲幾秒到幾十秒，以它為準再調。</p>
+      <div class="row">
+        <button data-n="-1">慢 1 秒</button><button data-n="-0.1">慢 0.1 秒</button>
+        <button data-n="0.1">快 0.1 秒</button><button data-n="1">快 1 秒</button>
+        <button data-n="0">歸零</button><span id="nud" class="num">0.0 秒</span>
+      </div>
+    </details>
+  </div>
+</section>
+<section class="wishes"><div class="wrap">
+  <div class="head"><div><h2>我的 12 個願望</h2><p>這是加一的願望模板，點進去改成你的。只會記在你這台裝置，別人看不到。</p></div><button id="clr">全部清空</button></div>
+  <ol id="list"></ol>
+</div></section>
+<section class="wrap tips">
+  <p><b>節奏：</b>12 點整吃第 1 顆，之後每 3 秒一聲鐘響換下一顆，第 36 秒結束。</p>
+  <p><b>安全：</b>選無籽、小顆的，先對切。嚼完再吞，來不及就停。整顆葡萄容易噎到，小小孩和長輩不要跟著搶快。</p>
+</section>
+</main>
+
+<div id="show" hidden>
+  <div id="mid">
+    <div id="ball">
+      <img src="grapes-big.webp" alt="">
+      <div id="big" class="num"></div>
+    </div>
+    <div id="bar"><div id="ring"></div></div>
+    <p id="say"></p>
+    <img id="party" src="grapes-hero.jpg" alt="">
+    <div id="wish" aria-live="polite"></div>
+    <ol id="end"></ol>
+    <div id="dots"></div>
+  </div>
+  <div class="foot"><button id="out">關閉</button></div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i), N=12, GAP=3, LEN=N*GAP;
+const sample=['我和所有在乎的人都身體健康','我和所有在乎的人都心靈富足','遇見各種不同面向的好運','遇到問題都有勇氣，迎刃而解','期刊論文順利產出，博士班順利畢業','人際和師長關係都茁壯成長','有穩定又順利的經濟來源','擁有各種美好的合作關係','擁有美好又健康的愛情','好好減肥，好好愛自己','自由自在，有錢有閒出國玩','心靈、錢包、知識都成長，幸福又心想事成'];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ---------- 願望 ---------- */
+let wishes=store.get('grape-wishes',sample), undo=null;
+$('list').innerHTML=sample.map((_,i)=>`<li><span class="pip num">${i+1}</span><input id="w${i+1}" maxlength="24" aria-label="第 ${i+1} 個願望" placeholder="寫下第 ${i+1} 個願望"></li>`).join('');
+const fill=()=>wishes.forEach((w,i)=>$('w'+(i+1)).value=w);
+fill();
+$('list').addEventListener('input',e=>{wishes[e.target.id.slice(1)-1]=e.target.value;store.set('grape-wishes',wishes);undo=null;$('clr').textContent='全部清空'});
+$('clr').onclick=()=>{
+  if(undo){wishes=undo;undo=null}else{undo=wishes;wishes=Array(N).fill('')}
+  $('clr').textContent=undo?'復原':'全部清空';fill();store.set('grape-wishes',wishes);
+};
+
+/* ---------- 對時 ----------
+   伺服器只回整秒，所以每次回應只知道真實時間落在 [ts, ts+1)。
+   用二分法挑發送時機，把 base（真實時間 - performance.now）夾到很窄。 */
+let base=null, err=0, nudge=store.get('grape-nudge',0), syncing=false;
+const perf=()=>performance.now()/1000, wait=s=>new Promise(r=>setTimeout(r,s*1000));
+const now=()=>(base===null?Date.now()/1000:perf()+base)+nudge;
+async function sample1(){
+  const c=new AbortController(), k=setTimeout(()=>c.abort(),4000), s=perf();
+  try{
+    const r=await fetch('https://www.cloudflare.com/cdn-cgi/trace',{cache:'no-store',signal:c.signal});
+    const e=perf(), ts=+/^ts=([\d.]+)/m.exec(await r.text())[1];
+    return [ts-e,ts+1-s];
+  }finally{clearTimeout(k)}
+}
+async function sync(){
+  if(syncing)return; syncing=true;
+  try{
+    let [lo,hi]=await sample1();
+    for(let i=0;i<9&&hi-lo>.08;i++){
+      const mid=(lo+hi)/2, f=(perf()+mid)%1;
+      await wait(1-f);
+      const [a,b]=await sample1();
+      const l=Math.max(lo,a), h=Math.min(hi,b);
+      if(l>=h){[lo,hi]=[a,b]}else{lo=l;hi=h}
+    }
+    if(hi-lo<.6){base=(lo+hi)/2;err=(hi-lo)/2}
+  }catch{}
+  syncing=false; status();
+}
+function status(){
+  const el=$('sync'); el.textContent='';
+  const b=document.createElement('b');
+  if(base===null){b.textContent='使用這台裝置的時間。';el.append(b,' 這裡連不到對時伺服器，請確認裝置已開啟「自動設定時間」。')}
+  else{
+    const d=perf()+base-Date.now()/1000;
+    b.textContent='已跟網路對時，';
+    el.append(b,`誤差約 ±${Math.max(.05,err).toFixed(2)} 秒。`+(Math.abs(d)>.3?`這台裝置的時鐘${d>0?'慢':'快'}了 ${Math.abs(d).toFixed(1)} 秒，倒數已自動修正。`:'這台裝置的時鐘很準。'));
+  }
+}
+const showNudge=()=>$('nud').textContent=(nudge>0?'+':'')+nudge.toFixed(1)+' 秒';
+showNudge();
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;nudge=n?Math.round((nudge+n)*10)/10:0;store.set('grape-nudge',nudge);showNudge()});
+
+/* ---------- 聲音 ---------- */
+let ac=null, on=true;
+function unlock(){try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume().then(label)}catch{}}
+const label=()=>$('snd').textContent=ac?.state==='running'&&on?'鐘聲：開':ac?.state==='running'?'鐘聲：關':'開啟鐘聲';
+function tone(f,v,d){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+function play(kind){
+  if(!on||ac?.state!=='running')return;
+  if(kind==='tick')tone(880,.15,.12);
+  if(kind==='bell')[[1,.3,2.6],[2,.18,1.8],[2.4,.12,1.4],[3,.08,1],[4.5,.05,.6]].forEach(([m,v,d])=>tone(392*m,v,d));
+  if(kind==='end')[523,659,784,1047].forEach(f=>tone(f,.13,3));
+}
+addEventListener('pointerdown',e=>{if(e.target.id!=='snd'&&ac?.state!=='running')unlock()});
+$('snd').onclick=async()=>{if(ac?.state!=='running'){unlock();on=true;setTimeout(()=>{label();play('bell')},120)}else{on=!on;label();play('bell')}};
+
+/* ---------- 螢幕保持亮著 ---------- */
+let lock=null;
+async function awake(){try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{}}
+addEventListener('pointerdown',awake);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();if(!busy())sync()}});
+
+/* ---------- 主流程 ---------- */
+let trial=null, closed=false, last='';
+function midnight(t){const y=new Date(t*1000).getFullYear(),j=new Date(y,0,1)/1000;return t-j<3600?j:new Date(y+1,0,1)/1000}
+const busy=()=>{const r=midnight(now())-now();return r<15&&r>-LEN};
+$('dots').innerHTML='<i></i>'.repeat(N);
+$('try').onclick=()=>{unlock();trial=now()+10;closed=false;last=''};
+$('out').onclick=()=>{if(trial!==null)trial=null;else closed=true;$('show').hidden=true;last=''};
+const two=n=>String(n).padStart(2,'0');
+function tick(){
+  const t=now(), real=midnight(t), left=Math.ceil(real-t);
+  if(trial!==null&&busy()){trial=null;closed=false;last=''}
+  $('try').disabled=left>0&&left<60;
+  if(left>0){$('lead').textContent='距離午夜 12 點還有';$('count').textContent=[left/3600|0,(left/60|0)%60,left%60].map(two).join(':')}
+  else{$('lead').textContent='新年快樂';$('count').textContent=new Date(real*1000).getFullYear()}
+  const T=trial??real, e=t-T, phase=e<-10?'idle':e<0?'ten':e<LEN?'eat':'done';
+  if(phase==='idle'){closed=false;$('show').hidden=true;last='idle';return}
+  if(closed)return;
+  const i=phase==='ten'?Math.ceil(-e):phase==='eat'?Math.floor(e/GAP):0;
+  if(phase==='ten')$('ring').style.width=-e*10+'%';
+  if(phase==='eat')$('ring').style.width=100-(e%GAP)/GAP*100+'%';
+  if(phase==='eat')$('say').textContent=`第 ${i+1} 顆，剩 ${Math.ceil(LEN-e)} 秒`;
+  if(last===phase+i)return;
+  last=phase+i; $('show').hidden=false; $('show').className=phase;
+  if(phase==='ten'){$('big').textContent=i;$('say').textContent=trial===null?'躲好了嗎？葡萄拿在手上':'試跑：10 秒後開始';$('wish').textContent='準備';play('tick')}
+  if(phase==='eat'){
+    $('big').textContent=i+1;$('wish').textContent=wishes[i].trim()||'在心裡許願';
+    [...$('dots').children].forEach((d,n)=>d.className=n<i?'ate':n===i?'on':'');
+    const b=$('ball');b.style.animation='none';b.offsetWidth;b.style.animation='';
+    play('bell');try{navigator.vibrate?.(180)}catch{}
+  }
+  if(phase==='done'){
+    $('wish').textContent=trial===null?new Date(real*1000).getFullYear()+' 新年快樂':'試跑完成';
+    $('say').textContent='12 顆葡萄，12 個願望';
+    $('end').innerHTML=wishes.map((_,n)=>`<li><span class="pip num">${n+1}</span><span></span></li>`).join('');
+    [...$('end').children].forEach((li,n)=>li.lastChild.textContent=wishes[n].trim()||'藏在心裡');
+    play('end');
+  }
+}
+setInterval(tick,40); tick();
+sync(); setInterval(()=>{const r=midnight(now())-now();if(r>30||r<-LEN)sync()},180000);
+}
+</script>
+</body>
+</html>
